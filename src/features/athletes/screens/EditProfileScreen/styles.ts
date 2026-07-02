@@ -8,32 +8,9 @@ export const styles = StyleSheet.create({
   btn: { backgroundColor: Arena.neon, borderRadius: Radius.r16, paddingVertical: 15, alignItems: 'center', marginTop: 8 },
   btnDisabled: { opacity: 0.7 },
   btnText: { color: Arena.bgDeep, fontSize: 15, fontWeight: '900' },
-  tabContainer: {
-    flexDirection: 'row',
-    backgroundColor: Arena.cardSoft,
-    borderRadius: Radius.r12,
-    padding: 4,
+  segmentedControl: {
     marginHorizontal: Spacing.lg,
     marginVertical: Spacing.sm,
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: 10,
-    alignItems: 'center',
-    borderRadius: Radius.r8,
-  },
-  activeTab: {
-    backgroundColor: Arena.neon,
-  },
-  tabText: {
-    color: Arena.textMuted,
-    fontSize: 12,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  activeTabText: {
-    color: Arena.bgDeep,
-    fontWeight: '700',
   },
   header: {
     flexDirection: 'row',

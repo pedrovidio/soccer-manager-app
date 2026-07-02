@@ -1,6 +1,7 @@
-import React from 'react';
-import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { BackButton } from '@ui/composites/BackButton';
+import { SegmentedControl } from '@ui/primitives';
 import { EditProfileStep } from './EditProfileStep';
 import { styles } from './styles';
 import { SubmitButton } from './SubmitButton';
@@ -9,6 +10,12 @@ import { useEditProfileScreen } from './useEditProfileScreen';
 export function EditProfileScreen() {
   const controller = useEditProfileScreen();
   const { form } = controller;
+
+  const tabOptions = useMemo(() => [
+    { value: 0, label: 'Pessoais' },
+    { value: 1, label: 'Perfil / Nível' },
+    { value: 2, label: 'Disponibilidade' },
+  ], []);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -19,29 +26,12 @@ export function EditProfileScreen() {
           <View style={{ width: 44 }} />
         </View>
 
-        <View style={styles.tabContainer}>
-          <TouchableOpacity
-            style={[styles.tab, form.step === 0 && styles.activeTab]}
-            onPress={() => form.setStep(0)}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.tabText, form.step === 0 && styles.activeTabText]}>Pessoais</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tab, form.step === 1 && styles.activeTab]}
-            onPress={() => form.setStep(1)}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.tabText, form.step === 1 && styles.activeTabText]}>Perfil / Nível</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tab, form.step === 2 && styles.activeTab]}
-            onPress={() => form.setStep(2)}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.tabText, form.step === 2 && styles.activeTabText]}>Disponibilidade</Text>
-          </TouchableOpacity>
-        </View>
+        <SegmentedControl
+          options={tabOptions}
+          value={form.step}
+          onChange={(val) => form.setStep(val as 0 | 1 | 2)}
+          style={styles.segmentedControl}
+        />
 
         <ScrollView
           ref={controller.scrollRef}
