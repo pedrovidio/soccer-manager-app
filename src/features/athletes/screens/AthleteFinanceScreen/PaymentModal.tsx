@@ -1,9 +1,10 @@
 import React, { memo } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, Text, TouchableOpacity, View, Linking, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Arena, Colors } from '@ui/tokens/theme';
+import { Arena, Colors, Spacing } from '@ui/tokens/theme';
 import { AthleteFinancePayment } from '@features/athletes/athleteTypes';
 import { formatCurrency, formatDate } from '@features/athletes/utils/athleteFinanceFormatters';
+import * as Clipboard from 'expo-clipboard';
 import { styles } from './styles';
 
 type Props = {
@@ -18,7 +19,23 @@ function PaymentModalComponent({ payment, isReporting, onClose, onOpenMatch, onR
   if (!payment) return null;
 
   const pix = payment.group?.pixKey ?? payment.group?.adminPixKey ?? 'Pix nao cadastrado';
-  const canReportPayment = payment.status === 'PENDING' && !payment.paymentReportedAt;
+  const isAsaasPayment = !!payment.pixQrCodeUrl || !!payment.invoiceUrl;
+  const canReportPayment = payment.status === 'PENDING' && !payment.paymentReportedAt && !isAsaasPayment;
+
+  const handleCopyPix = async () => {
+    if (payment.pixQrCodeUrl) {
+      await Clipboard.setStringAsync(payment.pixQrCodeUrl);
+      Alert.alert('Pix Copiado!', 'O código Pix Copia e Cola foi copiado para a área de transferência. Abra o aplicativo do seu banco para colar e pagar.');
+    }
+  };
+
+  const handleOpenInvoice = () => {
+    if (payment.invoiceUrl) {
+      Linking.openURL(payment.invoiceUrl).catch(() => {
+        Alert.alert('Erro', 'Não foi possível abrir a fatura no navegador.');
+      });
+    }
+  };
 
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
@@ -30,7 +47,8 @@ function PaymentModalComponent({ payment, isReporting, onClose, onOpenMatch, onR
           <InfoLine label="Grupo" value={payment.group?.name ?? 'Sem grupo'} />
           <InfoLine label="Jogo" value={payment.match ? `${payment.match.location} - ${formatDate(payment.match.date)}` : 'Mensalidade'} />
           <InfoLine label="Administrador" value={payment.group?.adminName ?? 'Administrador do grupo'} />
-          <InfoLine label="Pix" value={pix} strong />
+          
+          {!isAsaasPayment && <InfoLine label="Pix" value={pix} strong />}
 
           {payment.status === 'PAID' && (
             <View style={styles.paidBadgeFull}>
@@ -42,6 +60,33 @@ function PaymentModalComponent({ payment, isReporting, onClose, onOpenMatch, onR
               <Text style={styles.reportedBadgeText}>Pagamento informado, aguardando confirmacao</Text>
             </View>
           )}
+
+          {payment.status === 'PENDING' && isAsaasPayment && (
+            <View style={{ gap: Spacing.xs, marginTop: 4 }}>
+              {payment.pixQrCodeUrl && (
+                <TouchableOpacity
+                  style={styles.primaryBtnFull}
+                  onPress={handleCopyPix}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="copy-outline" size={18} color={Arena.buttonLabelPrimary} />
+                  <Text style={styles.primaryBtnText}>Copiar Pix Copia e Cola</Text>
+                </TouchableOpacity>
+              )}
+
+              {payment.invoiceUrl && (
+                <TouchableOpacity
+                  style={[styles.secondaryBtnFull, { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }]}
+                  onPress={handleOpenInvoice}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="card-outline" size={18} color={Arena.text} />
+                  <Text style={styles.secondaryBtnText}>Pagar no ASAAS (Fatura)</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
+
           {canReportPayment && (
             <TouchableOpacity
               style={[styles.primaryBtnFull, isReporting && styles.primaryBtnFullDisabled]}

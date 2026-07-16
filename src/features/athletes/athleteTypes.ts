@@ -118,6 +118,8 @@ export interface AthleteFinancePayment {
     type: string;
     status: string;
   } | null;
+  pixQrCodeUrl?: string | null;
+  invoiceUrl?: string | null;
 }
 
 export interface AthleteFinanceReport {
