@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Redirect } from 'expo-router';
 import { useFeatureAccess } from '@features/app-config/hooks/useFeatureAccess';
 import { Arena } from '@ui/tokens/theme';
-import { getFullImageUrl } from '@lib/imageUrl';
+import { AthleteAvatar } from '@features/athletes/components/AthleteAvatar/AthleteAvatar';
 import { useAuthStore } from '@features/auth/useAuthStore';
 import { RankingAthlete } from '../services/rankingApi';
 import { useRanking } from '../hooks/useRanking';
@@ -26,22 +26,11 @@ interface RankingRowProps {
   isCurrentAthlete: boolean;
 }
 
-function initialsFor(name: string): string {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
-}
-
 const RankingRow = memo(function RankingRow({
   athlete,
   position,
   isCurrentAthlete,
 }: RankingRowProps) {
-  const imageUrl = getFullImageUrl(athlete.photoUrl);
-
   return (
     <View style={[styles.card, isCurrentAthlete && styles.currentCard]}>
       <View style={styles.positionBox}>
@@ -50,13 +39,14 @@ const RankingRow = memo(function RankingRow({
         </Text>
       </View>
 
-      <View style={styles.avatar}>
-        {imageUrl ? (
-          <Image source={{ uri: imageUrl }} style={styles.avatarImage} />
-        ) : (
-          <Text style={styles.avatarText}>{initialsFor(athlete.name) || 'NF'}</Text>
-        )}
-      </View>
+      <AthleteAvatar
+        size="md"
+        name={athlete.name}
+        photoUrl={athlete.photoUrl}
+        stickerPhotoUrl={athlete.stickerPhotoUrl}
+        isPremium={athlete.isPremium}
+        overall={athlete.overall}
+      />
 
       <View style={styles.info}>
         <View style={styles.nameRow}>

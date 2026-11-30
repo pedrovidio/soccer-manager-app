@@ -76,26 +76,6 @@ export const styles = StyleSheet.create({
   podiumPosition: {
     color: Arena.neon,
   },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: Radius.r999,
-    overflow: 'hidden',
-    backgroundColor: Arena.graphiteElevated,
-    borderWidth: 1,
-    borderColor: Arena.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
-  },
-  avatarText: {
-    color: Arena.text,
-    fontSize: 13,
-    fontWeight: '900',
-  },
   info: {
     flex: 1,
     minWidth: 0,

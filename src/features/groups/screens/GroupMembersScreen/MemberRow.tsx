@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Arena } from '@ui/tokens/theme';
 import { GroupMember } from '@features/groups/groupTypes';
+import { AthleteAvatar } from '@features/athletes/components/AthleteAvatar/AthleteAvatar';
 import { positionLabel } from '@features/groups/utils/athleteLabels';
 import { StatusTag } from './StatusTag';
 import { styles } from './styles';
@@ -16,11 +17,13 @@ type Props = {
 function MemberRowComponent({ member, onPress, onOptions }: Props) {
   return (
     <TouchableOpacity style={styles.memberRow} onPress={() => onPress(member)} activeOpacity={0.7}>
-      <View style={[styles.memberAvatar, member.isAdmin && styles.memberAvatarAdmin]}>
-        <Text style={[styles.memberAvatarText, member.isAdmin && styles.memberAvatarTextAdmin]}>
-          {member.name.slice(0, 2).toUpperCase()}
-        </Text>
-      </View>
+      <AthleteAvatar
+        size="md"
+        name={member.name}
+        photoUrl={member.photoUrl}
+        stickerPhotoUrl={member.stickerPhotoUrl}
+        isPremium={member.isPremium}
+      />
       <View style={styles.memberBody}>
         <View style={styles.memberNameRow}>
           <Text style={styles.memberName} numberOfLines={1}>{member.name}</Text>

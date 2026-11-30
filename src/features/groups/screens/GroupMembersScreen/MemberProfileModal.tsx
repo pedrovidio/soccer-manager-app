@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { FlatList, Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import { GroupMember } from '@features/groups/groupTypes';
+import { AthleteAvatar } from '@features/athletes/components/AthleteAvatar/AthleteAvatar';
 import { positionLabel } from '@features/groups/utils/athleteLabels';
 import { normalizeStat } from '@features/groups/utils/memberStats';
 import { styles } from './styles';
@@ -37,11 +38,13 @@ function MemberProfileModalComponent({ member, onClose }: Props) {
         <Pressable style={styles.profileSheet} onPress={(event) => event.stopPropagation()}>
           <View style={styles.profileHandle} />
           <View style={styles.profileHeader}>
-            <View style={[styles.profileAvatar, member.isAdmin && styles.memberAvatarAdmin]}>
-              <Text style={[styles.profileAvatarText, member.isAdmin && styles.memberAvatarTextAdmin]}>
-                {member.name.slice(0, 2).toUpperCase()}
-              </Text>
-            </View>
+            <AthleteAvatar
+              size="md"
+              name={member.name}
+              photoUrl={member.photoUrl}
+              stickerPhotoUrl={member.stickerPhotoUrl}
+              isPremium={member.isPremium}
+            />
             <View style={styles.profileBody}>
               <Text style={styles.profileName} numberOfLines={1}>{member.name}</Text>
               <View style={[styles.posTag, { alignSelf: 'flex-start', marginTop: 4 }]}>

@@ -68,6 +68,9 @@ export interface GroupMember {
   isInjured: boolean;
   hasDebt: boolean;
   isBlocked: boolean;
+  photoUrl?: string | null;
+  stickerPhotoUrl?: string | null;
+  isPremium?: boolean;
 }
 
 export interface GroupUpcomingMatch {

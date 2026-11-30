@@ -4,6 +4,9 @@ export interface RankingAthlete {
   athleteId: string;
   name: string;
   photoUrl: string | null;
+  stickerPhotoUrl?: string | null;
+  overall?: number;
+  isPremium?: boolean;
   points: number;
   wins: number;
   draws: number;

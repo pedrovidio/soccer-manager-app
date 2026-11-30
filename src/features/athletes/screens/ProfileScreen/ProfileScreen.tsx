@@ -5,6 +5,7 @@ import { Arena } from '@ui/tokens/theme';
 import { AttributesCard } from './AttributesCard';
 import { ProfileActions } from './ProfileActions';
 import { ProfileHero } from './ProfileHero';
+import { ProfileSticker } from './sticker/ProfileSticker';
 import { styles } from './styles';
 import { useProfileScreen } from './useProfileScreen';
 
@@ -23,18 +24,31 @@ export function ProfileScreen() {
   return (
     <View style={styles.safe}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        <ProfileHero
-          name={profile.name}
-          initials={profile.initials}
-          overall={profile.overall}
-          overallColor={profile.overallColor}
-          photoUrl={profile.photoUrl}
-          plan={profile.plan}
-          position={profile.position}
-          status={profile.status}
-          statusStyle={profile.statusStyle}
-          onEdit={controller.goEditProfile}
-        />
+        {profile.photoFormat === 'photo' && profile.photoUrl ? (
+          <ProfileHero
+            name={profile.name}
+            overall={profile.overall}
+            photoUrl={profile.photoUrl}
+            isPremium={profile.stickerVariant === 'shine'}
+            position={profile.position}
+            status={profile.status}
+            onEdit={controller.goEditProfile}
+          />
+        ) : (
+          <ProfileSticker
+            variant={profile.stickerVariant}
+            name={profile.name}
+            overall={profile.overall}
+            stickerPhotoUrl={profile.stickerPhotoUrl}
+            position={profile.position}
+            status={profile.status}
+            rankGlobal={controller.rankingSummary.rankGlobal}
+            points={controller.rankingSummary.points}
+            goals={controller.rankingSummary.goals}
+            isRankingLoading={controller.isRankingLoading}
+            onEdit={controller.goEditProfile}
+          />
+        )}
         <RankingBadge
           rankGlobal={controller.rankingSummary.rankGlobal}
           points={controller.rankingSummary.points}

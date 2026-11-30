@@ -24,6 +24,8 @@ export interface LiveMatchPlayer {
   position: string;
   overall: number;
   photoUrl?: string | null;
+  stickerPhotoUrl?: string | null;
+  isPremium?: boolean;
 }
 
 export interface LiveMatchData {

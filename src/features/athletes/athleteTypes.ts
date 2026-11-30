@@ -40,6 +40,8 @@ export interface AthleteDashboard {
   paymentStatus?: 'PAID' | 'PENDING' | 'DECLINED';
   financialDebt?: number;
   photoUrl?: string;
+  /** Recorte sem fundo tirado pelo app: quando existe, o atleta aparece como figurinha. */
+  stickerPhotoUrl?: string | null;
   pixKey?: string | null;
   plan?: 'FREE' | 'PREMIUM';
   planExpiresAt?: string | null;

@@ -7,10 +7,10 @@ import { queryKeys } from '@lib/queryKeys';
 import { useAuthStore } from '@features/auth/useAuthStore';
 import { useHomeDashboard } from '@features/home/hooks/useHomeDashboard';
 import { rankingApi } from '@features/ranking/services/rankingApi';
-import { getInitials } from '@ui/utils/avatar';
 import { athleteApi } from '../../services/athleteApi';
 import { adService } from '../../services/adService';
-import { STATUS_STYLE, overallColor } from './profileData';
+import { stickerVariant } from './sticker/stickerVariant';
+import { photoFormat } from '@features/athletes/utils/athletePhoto';
 
 const DELETE_CONFIRMATION_TEXT = 'EXCLUIR';
 
@@ -43,12 +43,12 @@ export function useProfileScreen() {
       overall,
       position: dashboard?.position ?? '',
       plan: dashboard?.plan ?? 'FREE',
+      stickerVariant: stickerVariant(dashboard?.plan, dashboard?.planExpiresAt),
       status,
       stats: dashboard?.averageStats,
-      initials: getInitials(name),
-      overallColor: overallColor(overall),
-      statusStyle: STATUS_STYLE[status] ?? STATUS_STYLE.Ativo,
       photoUrl: getFullImageUrl(dashboard?.photoUrl),
+      stickerPhotoUrl: getFullImageUrl(dashboard?.stickerPhotoUrl),
+      photoFormat: photoFormat(dashboard?.photoUrl, dashboard?.stickerPhotoUrl),
     };
   }, [authName, dashboard]);
 

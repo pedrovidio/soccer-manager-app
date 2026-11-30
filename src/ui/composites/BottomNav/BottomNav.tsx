@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useRef, useEffect } from 'react';
-import { Animated, FlatList, Image, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Animated, FlatList, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -7,8 +7,9 @@ import { useQuery } from '@tanstack/react-query';
 import { athleteApi } from '@features/athletes/services/athleteApi';
 import { useFeatureAccess } from '@features/app-config/hooks/useFeatureAccess';
 import { useAuthStore } from '@features/auth/useAuthStore';
-import { getFullImageUrl } from '@lib/imageUrl';
+import { AthleteAvatar } from '@features/athletes/components/AthleteAvatar/AthleteAvatar';
 import { queryKeys } from '@lib/queryKeys';
+import { usePremium } from '../../../hooks/usePremium';
 import { Arena } from '@ui/tokens/theme';
 import { NAV_ITEMS, NAV_ROUTES, NavItem, NavTab } from './options';
 import { styles } from './styles';
@@ -37,7 +38,7 @@ function BottomNavComponent({ active, onPress }: BottomNavProps) {
     if (item.key === 'ranking') return rankingAccess.hasAccess;
     return true;
   });
-  const profilePhotoUrl = getFullImageUrl(dashboard?.photoUrl);
+  const { isPremium } = usePremium();
 
   const itemWidth = width / visibleItems.length;
   const activeIndex = visibleItems.findIndex((item) => item.key === active);
@@ -73,10 +74,14 @@ function BottomNavComponent({ active, onPress }: BottomNavProps) {
 
     return (
       <TouchableOpacity style={[styles.btn, { width: itemWidth }]} onPress={() => handlePress(item.key)} activeOpacity={0.8}>
-        {item.key === 'profile' && profilePhotoUrl ? (
-          <Image
-            source={{ uri: profilePhotoUrl }}
-            style={[styles.profilePhoto, isActive ? styles.profilePhotoActive : null]}
+        {item.key === 'profile' && dashboard ? (
+          <AthleteAvatar
+            size="sm"
+            name={dashboard.name ?? 'Perfil'}
+            photoUrl={dashboard.photoUrl}
+            stickerPhotoUrl={dashboard.stickerPhotoUrl}
+            isPremium={isPremium}
+            active={isActive}
           />
         ) : (
           <Ionicons
@@ -88,7 +93,7 @@ function BottomNavComponent({ active, onPress }: BottomNavProps) {
         <Text style={[styles.label, isActive ? styles.labelActive : null]}>{item.label}</Text>
       </TouchableOpacity>
     );
-  }, [active, handlePress, itemWidth, profilePhotoUrl]);
+  }, [active, handlePress, itemWidth, dashboard, isPremium]);
 
   return (
     <View style={[styles.container, { paddingBottom: Math.max(bottom, 10) }]}>

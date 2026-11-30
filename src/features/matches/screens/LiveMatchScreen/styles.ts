@@ -229,12 +229,6 @@ export const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '900',
   },
-  playerAvatar: {
-    backgroundColor: Arena.cardSoft,
-    borderRadius: Radius.r999,
-    height: 32,
-    width: 32,
-  },
   actions: {
     backgroundColor: Arena.card,
     borderColor: Arena.line,

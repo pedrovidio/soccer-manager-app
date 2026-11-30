@@ -1,8 +1,6 @@
 import React, { memo } from 'react';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
-import { getFullImageUrl } from '@lib/imageUrl';
-import { Avatar } from '@ui/composites/Avatar';
-import { getInitials } from '@ui/utils/avatar';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { AthleteAvatar } from '@features/athletes/components/AthleteAvatar/AthleteAvatar';
 import type { LiveMatchPlayer, LiveMatchTeam } from '../../types';
 import { styles } from './styles';
 
@@ -23,22 +21,16 @@ const LivePlayerCard = memo(function LivePlayerCard({
   onAddGoal,
   onAddOwnGoal,
 }: LivePlayerCardProps) {
-  const photoUrl = getFullImageUrl(player.photoUrl);
   const content = (
     <View style={styles.playerInfo}>
-      {photoUrl ? (
-        <Image
-          accessibilityLabel={`Foto de ${player.name}`}
-          source={{ uri: photoUrl }}
-          style={styles.playerAvatar}
-        />
-      ) : (
-        <Avatar
-          color={teamType === 'HOME' ? 'amber' : 'blue'}
-          initials={getInitials(player.name)}
-          size="sm"
-        />
-      )}
+      <AthleteAvatar
+        size="md"
+        name={player.name}
+        photoUrl={player.photoUrl}
+        stickerPhotoUrl={player.stickerPhotoUrl}
+        isPremium={player.isPremium}
+        overall={player.overall}
+      />
       <Text numberOfLines={2} style={styles.playerName}>{player.name}</Text>
     </View>
   );
