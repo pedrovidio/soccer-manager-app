@@ -13,12 +13,16 @@ type LoginFormProps = {
   onSubmit: () => void;
   onForgotPasswordPress: () => void;
   onRegisterPress: () => void;
+  onGooglePress: () => void;
+  googleLoading: boolean;
 };
 
 function LoginFormComponent({
   email,
   password,
   loading,
+  onGooglePress,
+  googleLoading,
   onEmailChange,
   onPasswordChange,
   onSubmit,
@@ -73,9 +77,9 @@ function LoginFormComponent({
         <View style={styles.dividerLine} />
       </View>
 
+      {/* Apple fica oculto até o provedor ser configurado no Supabase (obrigatório quando houver app no iPhone). */}
       <View style={styles.socialRow}>
-        <SocialButton icon="logo-google" label="Google" />
-        <SocialButton icon="logo-apple" label="Apple" />
+        <SocialButton icon="logo-google" label={googleLoading ? 'Abrindo...' : 'Google'} onPress={onGooglePress} disabled={googleLoading || loading} />
       </View>
 
       <TouchableOpacity activeOpacity={0.8} onPress={onRegisterPress} style={styles.registerLink}>
@@ -112,9 +116,16 @@ function LabeledInput({ label, icon, trailingAction, style, ...props }: LabeledI
   );
 }
 
-function SocialButton({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; label: string }) {
+function SocialButton({ icon, label, onPress, disabled }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; disabled?: boolean }) {
   return (
-    <TouchableOpacity activeOpacity={0.78} style={styles.socialButton}>
+    <TouchableOpacity
+      activeOpacity={0.78}
+      style={[styles.socialButton, disabled && { opacity: 0.6 }]}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={`Entrar com ${label}`}
+    >
       <Ionicons name={icon} size={18} color={Arena.text} />
       <Text style={styles.socialText}>{label}</Text>
     </TouchableOpacity>

@@ -1,4 +1,5 @@
 import '@lib/installErrorLogging';
+import '@lib/installWebAlert';
 import React, { useEffect } from 'react';
 import { Slot, type ErrorBoundaryProps } from 'expo-router';
 import { QueryClientProvider } from '@tanstack/react-query';

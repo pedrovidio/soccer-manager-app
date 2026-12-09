@@ -22,6 +22,8 @@ export const supabase = createClient(
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
+      // PKCE: o login com Google volta com ?code=, trocado pela sessão em /auth/callback.
+      flowType: 'pkce',
     },
   },
 );

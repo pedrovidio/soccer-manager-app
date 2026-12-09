@@ -5,9 +5,14 @@ export function validatePersonalStep(form: RegisterFormData) {
   if (!form.email.includes('@')) return 'E-mail inválido.';
   if (form.password.length < 6) return 'Senha deve ter ao menos 6 caracteres.';
   if (form.password !== form.confirmPassword) return 'As senhas não coincidem.';
-  if (!form.birthDate.trim()) return 'Informe sua data de nascimento.';
+  return validateBirthDate(form.birthDate) ?? (form.gender ? null : 'Selecione seu gênero.');
+}
 
-  const parts = form.birthDate.split('/');
+/** Data DD/MM/AAAA válida e idade entre 16 e 99 anos. Usada no cadastro e no login com Google. */
+export function validateBirthDate(value: string): string | null {
+  if (!value.trim()) return 'Informe sua data de nascimento.';
+
+  const parts = value.split('/');
   if (parts.length !== 3) return 'Formato de data inválido. Use DD/MM/AAAA.';
   const day = parseInt(parts[0], 10);
   const month = parseInt(parts[1], 10) - 1;
@@ -26,8 +31,13 @@ export function validatePersonalStep(form: RegisterFormData) {
   }
 
   if (age < 16 || age > 99) return 'Idade deve ser entre 16 e 99 anos.';
-  if (!form.gender) return 'Selecione seu gênero.';
   return null;
+}
+
+/** DD/MM/AAAA -> AAAA-MM-DD (formato que a API espera). */
+export function toIsoDate(value: string): string {
+  const [day, month, year] = value.split('/');
+  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
 }
 
 export function validateProfileStep(form: RegisterFormData) {

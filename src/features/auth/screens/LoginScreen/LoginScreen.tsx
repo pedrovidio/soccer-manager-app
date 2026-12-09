@@ -66,6 +66,8 @@ export default function LoginScreen() {
               onEmailChange={loginScreen.setEmail}
               onPasswordChange={loginScreen.setPassword}
               onSubmit={loginScreen.handleLogin}
+              onGooglePress={() => void loginScreen.handleGoogle()}
+              googleLoading={loginScreen.googleLoading}
               onForgotPasswordPress={loginScreen.goToForgotPassword}
               onRegisterPress={loginScreen.goToRegister}
             />
