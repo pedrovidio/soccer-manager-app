@@ -33,6 +33,14 @@ export function useInviteAthleteScreen() {
     enabled: debouncedQuery.length >= 2,
   });
 
+  // Sugestões (sem texto): a tela nunca fica vazia. O servidor já ordena:
+  // favoritos Premium, favoritos, Premium e os demais.
+  const suggestionsQuery = useQuery({
+    queryKey: ['group-athlete-suggestions', groupId, adminId],
+    queryFn: () => groupApi.searchAthletes('', groupId, adminId),
+    enabled: !!groupId,
+  });
+
   const pendingInvites = useMemo(
     () => (pendingInvitesQuery.data ?? []).filter((invite) => invite.status === 'PENDING'),
     [pendingInvitesQuery.data],
@@ -40,6 +48,10 @@ export function useInviteAthleteScreen() {
   const results = useMemo(
     () => (searchQuery.data ?? []).filter((athlete) => inviteMap[athlete.id] !== 'sent'),
     [inviteMap, searchQuery.data],
+  );
+  const suggestions = useMemo(
+    () => (suggestionsQuery.data ?? []).filter((athlete) => inviteMap[athlete.id] !== 'sent'),
+    [inviteMap, suggestionsQuery.data],
   );
 
   const inviteMutation = useMutation({
@@ -87,14 +99,24 @@ export function useInviteAthleteScreen() {
   }, [groupId, resendMutation]);
 
   const sections = useMemo<InviteSection[]>(() => {
-    const showResults = query.trim().length >= 2;
+    const searchingText = query.trim().length >= 2;
+    const textFound = searchingText && results.length > 0;
+    const textSettled = searchingText && !searchQuery.isFetching;
+    // Sem texto, ou quando a busca não acha ninguém, as sugestões aparecem.
+    const showSuggestions = suggestions.length > 0 && (!searchingText || (textSettled && results.length === 0));
     const showPending = pendingInvites.length > 0;
 
     return [
-      ...(showResults ? [{
+      ...(searchingText && (textFound || textSettled) ? [{
         key: 'results' as const,
-        title: results.length > 0 ? 'Resultados da busca' : '',
-        data: results.length > 0 ? results : [{ __empty: true } as const],
+        title: textFound ? 'Resultados da busca' : '',
+        data: textFound ? results : [{ __empty: true } as const],
+        type: 'results' as const,
+      }] : []),
+      ...(showSuggestions ? [{
+        key: 'suggestions' as const,
+        title: searchingText ? 'Outros atletas para convidar' : 'Sugestões para convidar',
+        data: suggestions,
         type: 'results' as const,
       }] : []),
       ...(showPending ? [{
@@ -104,9 +126,10 @@ export function useInviteAthleteScreen() {
         type: 'pending' as const,
       }] : []),
     ];
-  }, [pendingInvites, query, results]);
+  }, [pendingInvites, query, results, searchQuery.isFetching, suggestions]);
 
   return {
+    groupId,
     groupName,
     handleInvite,
     handleResend,

@@ -11,7 +11,7 @@ export function InviteAthleteScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <InviteHeader groupName={controller.groupName} />
+      <InviteHeader groupId={controller.groupId} groupName={controller.groupName} />
       <SearchBar query={controller.query} searching={controller.searching} onSearch={controller.handleSearch} />
       <InviteSections
         sections={controller.sections}

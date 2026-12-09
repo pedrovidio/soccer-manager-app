@@ -5,7 +5,7 @@ export type InviteState = 'idle' | 'sending' | 'sent' | 'error';
 
 export type InviteSection =
   | {
-      key: 'results';
+      key: 'results' | 'suggestions';
       title: string;
       type: 'results';
       data: Array<AthleteSearchResult | { __empty: true }>;

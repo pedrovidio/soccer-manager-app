@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Arena } from '@ui/tokens/theme';
 import { AthleteSearchResult } from '@features/groups/groupTypes';
 import { positionLabel } from '@features/groups/utils/athleteLabels';
+import { AthleteAvatar } from '@features/athletes/components/AthleteAvatar/AthleteAvatar';
 import { InviteState } from './types';
 import { styles } from './styles';
 
@@ -16,11 +17,19 @@ type Props = {
 function SearchResultRowComponent({ athlete, inviteState, onInvite }: Props) {
   return (
     <View style={styles.row}>
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{athlete.name.slice(0, 2).toUpperCase()}</Text>
-      </View>
+      <AthleteAvatar
+        size="md"
+        name={athlete.name}
+        photoUrl={athlete.photoUrl}
+        stickerPhotoUrl={athlete.stickerPhotoUrl}
+        isPremium={athlete.isPremium}
+      />
       <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>{athlete.name}</Text>
+        <View style={styles.nameRow}>
+          <Text style={styles.name} numberOfLines={1}>{athlete.name}</Text>
+          {athlete.isFavorite ? <Ionicons name="star" size={13} color={Arena.warning} accessibilityLabel="Favorito do grupo" /> : null}
+          {athlete.isPremium ? <View style={styles.premiumTag}><Text style={styles.premiumTagText}>Premium</Text></View> : null}
+        </View>
         <View style={styles.meta}>
           <View style={styles.posTag}>
             <Text style={styles.posTagText}>{positionLabel(athlete.position)}</Text>

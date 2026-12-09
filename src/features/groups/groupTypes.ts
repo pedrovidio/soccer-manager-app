@@ -223,6 +223,11 @@ export interface AthleteSearchResult {
   email: string;
   position: string;
   overall: number;
+  photoUrl?: string | null;
+  stickerPhotoUrl?: string | null;
+  /** Favoritado pelo grupo (avulsos favoritos). */
+  isFavorite?: boolean;
+  isPremium?: boolean;
 }
 
 export interface FavoriteSpotAthlete {

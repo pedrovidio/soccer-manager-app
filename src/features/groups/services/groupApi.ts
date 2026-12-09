@@ -65,7 +65,7 @@ export const groupApi = {
     httpClient
       .get<AthleteSearchResult[]>('/groups/athletes/search', {
         params: {
-          name: query,
+          ...(query       && { name: query }),
           ...(groupId     && { groupId }),
           ...(requesterId && { requesterId }),
         },
