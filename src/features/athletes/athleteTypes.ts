@@ -71,6 +71,7 @@ export interface ConfirmedMatch {
   confirmedSlots: number;
   minOverall?: number;
   isGroupAdmin?: boolean;
+  isConfirmedByMe?: boolean;
   teamComposition?: TeamComposition | null;
 }
 

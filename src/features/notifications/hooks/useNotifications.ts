@@ -1,4 +1,6 @@
 import { useCallback } from 'react';
+import { Alert } from 'react-native';
+import { router } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { athleteApi } from '@features/athletes/services/athleteApi';
 import { matchApi } from '@features/matchmaking/services/matchApi';
@@ -6,7 +8,7 @@ import { groupApi } from '@features/groups/services/groupApi';
 import { queryKeys } from '@lib/queryKeys';
 import { Notification } from '../types';
 
-export function useNotificationActions(athleteId: string, notifications: Notification[]) {
+export function useNotificationActions(athleteId: string, notifications: Notification[], onOpenMatch?: () => void) {
   const qc = useQueryClient();
   const key = queryKeys.notifications(athleteId);
 
@@ -50,8 +52,25 @@ export function useNotificationActions(athleteId: string, notifications: Notific
         ? groupApi.respondGroupInvite(inviteId, athleteId, accept)
         : matchApi.respondInvite(inviteId, athleteId, accept);
     },
-    onSuccess: (_data, { notificationId, inviteId }) => {
+    onSuccess: (data: any, { notificationId, inviteId, accept }) => {
       setLocal((prev) => prev.filter((n) => n.id !== notificationId && n.referenceId !== inviteId));
+      if (accept && data?.matchId) {
+        const waitlisted = data.status === 'WAITLISTED';
+        Alert.alert(
+          waitlisted ? 'Na lista de espera' : 'Presenca confirmada',
+          waitlisted ? 'O jogo esta cheio. Voce entra se abrir uma vaga.' : 'Voce esta no jogo. Ele aparece em Proximas na tela inicial.',
+          [
+            { text: 'OK', style: 'cancel' },
+            {
+              text: 'Ver jogo',
+              onPress: () => {
+                onOpenMatch?.();
+                router.push({ pathname: '/matches/match-home', params: { matchId: data.matchId, groupId: data.groupId, isAdmin: '0' } } as any);
+              },
+            },
+          ],
+        );
+      }
       athleteApi.deleteNotification(athleteId, notificationId).catch(() => null);
       qc.invalidateQueries({ queryKey: queryKeys.home(athleteId) });
       qc.invalidateQueries({ queryKey: queryKeys.dashboard(athleteId) });
@@ -60,7 +79,10 @@ export function useNotificationActions(athleteId: string, notifications: Notific
       qc.invalidateQueries({ queryKey: queryKeys.groupHomes() });
       qc.invalidateQueries({ queryKey: ['match-detail'] });
     },
-    onError: invalidate,
+    onError: (error: any) => {
+      invalidate();
+      Alert.alert('Nao foi possivel responder', error?.response?.data?.error ?? 'Tente de novo em instantes.');
+    },
   });
 
   const respondSpotApplication = useMutation({

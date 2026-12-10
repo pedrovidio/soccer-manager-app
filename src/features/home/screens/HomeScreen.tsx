@@ -48,7 +48,7 @@ export default function HomeScreen() {
     respondInvitePending,
     respondSpotApplication,
     respondSpotApplicationPending,
-  } = useNotificationActions(athleteId, notifications);
+  } = useNotificationActions(athleteId, notifications, () => setShowNotifications(false));
 
   const { favoriteId, clear: clearFavoriteGroup } = useFavoriteGroup(athleteId);
   const { data: favoriteGroup } = useFavoriteGroupDetails(favoriteId, athleteId, clearFavoriteGroup);

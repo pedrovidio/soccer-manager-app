@@ -9,9 +9,12 @@ type Props = {
   payment: GroupFinancePayment;
   isConfirming: boolean;
   onConfirm: (payment: GroupFinancePayment) => void;
+  isRejecting: boolean;
+  onReject: (payment: GroupFinancePayment) => void;
 };
 
-function PaymentRowComponent({ payment, isConfirming, onConfirm }: Props) {
+function PaymentRowComponent({ payment, isConfirming, onConfirm, isRejecting, onReject }: Props) {
+  const isBusy = isConfirming || isRejecting;
   const isExpense = isExpenseType(payment.type);
   const statusTone = payment.status === 'PAID' ? Arena.success : payment.isOverdue ? Arena.error : Arena.warning;
   const canConfirm = !isExpense && payment.status === 'PENDING' && !!payment.paymentReportedAt;
@@ -42,12 +45,26 @@ function PaymentRowComponent({ payment, isConfirming, onConfirm }: Props) {
         )}
         {canConfirm && (
           <TouchableOpacity
-            style={[styles.confirmBtn, isConfirming && styles.confirmBtnDisabled]}
+            style={[styles.confirmBtn, isBusy && styles.confirmBtnDisabled]}
             onPress={() => onConfirm(payment)}
-            disabled={isConfirming}
+            disabled={isBusy}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`Confirmar recebimento de ${payment.athleteName ?? 'atleta'}`}
           >
             {isConfirming ? <ActivityIndicator color={Arena.buttonLabelPrimary} size="small" /> : <Text style={styles.confirmBtnText}>Confirmar</Text>}
+          </TouchableOpacity>
+        )}
+        {canConfirm && (
+          <TouchableOpacity
+            style={[styles.rejectBtn, isBusy && styles.confirmBtnDisabled]}
+            onPress={() => onReject(payment)}
+            disabled={isBusy}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`Nao recebi o pagamento de ${payment.athleteName ?? 'atleta'}`}
+          >
+            {isRejecting ? <ActivityIndicator color={Arena.error} size="small" /> : <Text style={styles.rejectBtnText}>Nao recebi</Text>}
           </TouchableOpacity>
         )}
       </View>

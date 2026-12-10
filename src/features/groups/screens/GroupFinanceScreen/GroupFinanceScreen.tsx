@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, RefreshControl, SafeAreaView, ScrollView, View } from 'react-native';
 import { Arena } from '@ui/tokens/theme';
 import { GroupTopMenu } from '@features/groups/components/GroupTopMenu';
+import { CourtRentalSection } from './CourtRentalSection';
 import { ExpenseModal } from './ExpenseModal';
 import { FinanceActions } from './FinanceActions';
 import { FinanceErrorState } from './LoadingErrorState';
@@ -47,6 +48,8 @@ export function GroupFinanceScreen() {
             <SummaryGrid summary={data.summary} />
           </View>
 
+          {controller.groupId && <CourtRentalSection groupId={controller.groupId} />}
+
           <FinanceActions onOpenExpense={controller.setExpenseKind} isCourtRentalPaid={controller.isCourtRentalPaid} />
           <FinanceFilters
             statusFilter={controller.statusFilter}
@@ -64,6 +67,8 @@ export function GroupFinanceScreen() {
                 payments={controller.reportedPayments}
                 onConfirm={controller.confirmPayment}
                 confirmingId={controller.confirmingId}
+                onReject={controller.rejectPayment}
+                rejectingId={controller.rejectingId}
                 canLoadMore={controller.canLoadMore}
                 onLoadMore={controller.loadMore}
               />
@@ -88,6 +93,8 @@ export function GroupFinanceScreen() {
                 payments={data.defaulters}
                 onConfirm={controller.confirmPayment}
                 confirmingId={controller.confirmingId}
+                onReject={controller.rejectPayment}
+                rejectingId={controller.rejectingId}
                 canLoadMore={controller.canLoadMore}
                 onLoadMore={controller.loadMore}
                 total={controller.paginationForTab?.total}
@@ -101,6 +108,8 @@ export function GroupFinanceScreen() {
                 payments={data.expenses}
                 onConfirm={controller.confirmPayment}
                 confirmingId={controller.confirmingId}
+                onReject={controller.rejectPayment}
+                rejectingId={controller.rejectingId}
                 canLoadMore={controller.canLoadMore}
                 onLoadMore={controller.loadMore}
                 total={controller.paginationForTab?.total}
@@ -114,6 +123,8 @@ export function GroupFinanceScreen() {
                 payments={data.payments}
                 onConfirm={controller.confirmPayment}
                 confirmingId={controller.confirmingId}
+                onReject={controller.rejectPayment}
+                rejectingId={controller.rejectingId}
                 canLoadMore={controller.canLoadMore}
                 onLoadMore={controller.loadMore}
                 total={controller.paginationForTab?.total}

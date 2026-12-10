@@ -11,15 +11,23 @@ type Props = {
   payments: GroupFinancePayment[];
   confirmingId?: string;
   onConfirm: (payment: GroupFinancePayment) => void;
+  rejectingId?: string;
+  onReject: (payment: GroupFinancePayment) => void;
   canLoadMore?: boolean;
   onLoadMore?: () => void;
   total?: number;
 };
 
-function PaymentListComponent({ title, empty, payments, confirmingId, onConfirm, canLoadMore = false, onLoadMore, total }: Props) {
+function PaymentListComponent({ title, empty, payments, confirmingId, onConfirm, rejectingId, onReject, canLoadMore = false, onLoadMore, total }: Props) {
   const renderPayment = useCallback(({ item }: { item: GroupFinancePayment }) => (
-    <PaymentRow payment={item} onConfirm={onConfirm} isConfirming={confirmingId === item.id} />
-  ), [confirmingId, onConfirm]);
+    <PaymentRow
+      payment={item}
+      onConfirm={onConfirm}
+      isConfirming={confirmingId === item.id}
+      onReject={onReject}
+      isRejecting={rejectingId === item.id}
+    />
+  ), [confirmingId, onConfirm, rejectingId, onReject]);
 
   return (
     <View style={styles.section}>

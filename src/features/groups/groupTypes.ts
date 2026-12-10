@@ -212,7 +212,6 @@ export interface GroupInviteItem {
   name: string;
   position: string;
   overall: number;
-  email: string;
   status: 'PENDING' | 'ACCEPTED';
   createdAt: string;
 }
@@ -220,7 +219,6 @@ export interface GroupInviteItem {
 export interface AthleteSearchResult {
   id: string;
   name: string;
-  email: string;
   position: string;
   overall: number;
   photoUrl?: string | null;
@@ -238,4 +236,41 @@ export interface FavoriteSpotAthlete {
   age: number;
   gender: string;
   createdAt: string;
+}
+
+/** Aluguel da quadra pago pelo grupo por Pix (piloto): contratos mensais e cobranças em aberto. */
+export interface GroupCourtRental {
+  contracts: {
+    id: string;
+    status: 'PENDING' | 'ACTIVE';
+    /** PARTNER: quadra cadastrada no portal. MANUAL: dados digitados pelo admin. */
+    kind: 'PARTNER' | 'MANUAL';
+    /** Quem cadastrou: a quadra (o admin aceita) ou o admin (a quadra aceita). */
+    createdByType: 'VENUE_OWNER' | 'GROUP_ADMIN';
+    address: string | null;
+    pixKey: string | null;
+    venueName: string;
+    courtName: string;
+    monthlyAmount: number;
+    closingDay: number;
+    acceptedAt: string | null;
+    createdAt: string;
+  }[];
+  payments: {
+    id: string;
+    amount: number;
+    description: string | null;
+    dueDate: string | null;
+    paymentReportedAt: string | null;
+    kind: 'PARTNER' | 'MANUAL';
+    venueOwnerName: string | null;
+    pixKey: string | null;
+  }[];
+}
+
+export interface CourtRentalContractPayload {
+  monthlyAmount: number;
+  closingDay: number;
+  courtId?: string;
+  external?: { name: string; address?: string; pixKey: string };
 }

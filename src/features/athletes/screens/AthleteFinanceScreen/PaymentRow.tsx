@@ -11,8 +11,8 @@ type Props = {
 };
 
 function PaymentRowComponent({ payment, onPay }: Props) {
-  const isFutureMatch = !!(payment.match?.date && new Date(payment.match.date) > new Date());
-  const canPay = payment.status === 'PENDING' && !payment.paymentReportedAt && !isFutureMatch;
+  // A vaga avulsa é paga antes do jogo (a cobrança só aparece quando o jogo é confirmado).
+  const canPay = payment.status === 'PENDING' && !payment.paymentReportedAt;
   const color = payment.status === 'PAID' ? Colors.successDark : payment.isOverdue ? Colors.errorDark : Colors.warningDark;
 
   return (

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { parseCurrency } from '@ui/utils/masks';
 import { Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useAuthStore } from '@features/auth/useAuthStore';
 import { GroupFinancePayment } from '@features/groups/groupTypes';
 import { groupApi } from '@features/groups/services/groupApi';
-import { parseMoneyInput } from '@features/groups/utils/financeFormatters';
 import { queryKeys } from '@lib/queryKeys';
 import { ExpenseKind, FinanceTab, StatusFilter, TypeFilter } from './types';
 
@@ -57,7 +57,7 @@ export function useGroupFinanceScreen() {
   const registerExpenseMutation = useMutation({
     mutationFn: async () => {
       if (!expenseKind || !groupId) return;
-      const amount = parseMoneyInput(expenseAmount);
+      const amount = parseCurrency(expenseAmount) ?? 0;
       if (!Number.isFinite(amount) || amount <= 0) throw new Error('Informe um valor valido.');
 
       const description = expenseDescription.trim();
@@ -80,7 +80,8 @@ export function useGroupFinanceScreen() {
       setExpenseDescription('');
       invalidateFinance();
     },
-    onError: (error: any) => Alert.alert('Erro', error?.message ?? 'Nao foi possivel registrar a saida.'),
+    // Regra de negócio (ex.: aluguel mensal ativo) não é erro do app: título neutro.
+    onError: (error: any) => Alert.alert(error?.response?.status === 409 ? 'Atencao' : 'Erro', error?.response?.data?.error ?? (error?.response ? 'Nao foi possivel registrar a saida.' : error?.message) ?? 'Nao foi possivel registrar a saida.'),
   });
 
   const confirmPaymentMutation = useMutation({
@@ -91,6 +92,27 @@ export function useGroupFinanceScreen() {
     onSuccess: (_result, payment) => invalidateFinance(payment),
     onError: () => Alert.alert('Erro', 'Nao foi possivel confirmar o pagamento.'),
   });
+
+  const rejectPaymentMutation = useMutation({
+    mutationFn: (payment: GroupFinancePayment) =>
+      payment.type === 'MONTHLY'
+        ? groupApi.rejectMonthlyPayment(payment.id)
+        : groupApi.rejectSpotPayment(payment.id),
+    onSuccess: (_result, payment) => invalidateFinance(payment),
+    onError: () => Alert.alert('Erro', 'Nao foi possivel registrar que o pagamento nao foi recebido.'),
+  });
+
+  const { mutate: rejectPaymentMutate } = rejectPaymentMutation;
+  const rejectPayment = useCallback((payment: GroupFinancePayment) => {
+    Alert.alert(
+      'Nao recebeu o Pix?',
+      `${payment.athleteName ?? 'O atleta'} sera avisado para conferir o pagamento e informar de novo.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Nao recebi', style: 'destructive', onPress: () => rejectPaymentMutate(payment) },
+      ],
+    );
+  }, [rejectPaymentMutate]);
 
   const reportedPayments = useMemo(
     () => reportQuery.data?.payments.filter((payment) => payment.status === 'PENDING' && payment.paymentReportedAt) ?? [],
@@ -127,7 +149,9 @@ export function useGroupFinanceScreen() {
   return {
     athleteId,
     confirmPayment: confirmPaymentMutation.mutate,
-    confirmingId: confirmPaymentMutation.variables?.id,
+    confirmingId: confirmPaymentMutation.isPending ? confirmPaymentMutation.variables?.id : undefined,
+    rejectPayment,
+    rejectingId: rejectPaymentMutation.isPending ? rejectPaymentMutation.variables?.id : undefined,
     data: reportQuery.data,
     error: reportQuery.error,
     expenseAmount,

@@ -35,6 +35,8 @@ export function MatchCard({ match, athleteId }: MatchCardProps) {
     confirmedCount: match.confirmedSlots,
     isDrafted: match.isDrafted,
   });
+  // Sem o dado do servidor (versão antiga da API), cai na regra anterior, pela fase do jogo.
+  const iConfirmed = match.isConfirmedByMe ?? phase !== 'WAITING_CONFIRMATION';
   const myTeam = hasTeamComposition
     ? match.teamComposition!.teams.find((team) => team.athletes.some((athlete) => athlete.id === athleteId))
     : null;
@@ -68,8 +70,8 @@ export function MatchCard({ match, athleteId }: MatchCardProps) {
           </View>
         ) : !isFinished && (
           <View style={styles.confPill}>
-            <Ionicons name={phase === 'WAITING_CONFIRMATION' ? 'time-outline' : 'checkmark'} size={10} color={Colors.successDark} />
-            <Text style={styles.confText}>{phase === 'WAITING_CONFIRMATION' ? 'Convocado' : 'Confirmado'}</Text>
+            <Ionicons name={iConfirmed ? 'checkmark' : 'time-outline'} size={10} color={Colors.successDark} />
+            <Text style={styles.confText}>{iConfirmed ? 'Confirmado' : 'Convocado'}</Text>
           </View>
         )}
       </View>

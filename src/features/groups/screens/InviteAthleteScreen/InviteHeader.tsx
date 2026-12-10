@@ -6,7 +6,7 @@ import { Arena } from '@ui/tokens/theme';
 import { InviteLinkSheet, useJoinRequestsCount } from '@features/groups/inviteLink/InviteLinkSheet';
 import { styles } from './styles';
 
-function InviteHeaderComponent({ groupId, groupName }: { groupId?: string; groupName?: string }) {
+function InviteHeaderComponent({ groupId, groupName, hideShare = false }: { groupId?: string; groupName?: string; hideShare?: boolean }) {
   const [open, setOpen] = useState(false);
   const pending = useJoinRequestsCount(groupId ?? '');
 
@@ -17,7 +17,7 @@ function InviteHeaderComponent({ groupId, groupName }: { groupId?: string; group
         <Text style={styles.headerTitle}>Convidar atleta</Text>
         {groupName ? <Text style={styles.headerSub} numberOfLines={1}>{groupName}</Text> : null}
       </View>
-      {groupId ? (
+      {groupId && !hideShare ? (
         <>
           <TouchableOpacity
             style={styles.linkBtn}

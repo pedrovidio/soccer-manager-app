@@ -44,6 +44,11 @@ export function validateGroupForm(form: CreateGroupFormData): string | null {
     return 'Valor do avulso deve ser um valor numerico.';
   }
 
+  const charges = (parseCurrency(form.monthlyFee) ?? 0) > 0 || (parseCurrency(form.spotFee) ?? 0) > 0;
+  if (charges && !form.pixKey.trim()) {
+    return 'Informe a chave Pix do grupo: mensalidade e avulso sao pagos nela.';
+  }
+
   const teamNames = cleanTeamNames(form);
   if (teamNames.length < 2) return 'Informe pelo menos dois nomes de times.';
   return null;

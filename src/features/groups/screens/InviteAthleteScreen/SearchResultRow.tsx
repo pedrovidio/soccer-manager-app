@@ -35,7 +35,6 @@ function SearchResultRowComponent({ athlete, inviteState, onInvite }: Props) {
             <Text style={styles.posTagText}>{positionLabel(athlete.position)}</Text>
           </View>
           <Text style={styles.overall}>OVR {athlete.overall}</Text>
-          <Text style={styles.email} numberOfLines={1}>{athlete.email}</Text>
         </View>
       </View>
       {inviteState === 'sending' ? (

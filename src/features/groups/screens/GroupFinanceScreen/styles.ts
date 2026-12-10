@@ -63,6 +63,8 @@ export const styles = StyleSheet.create({
   confirmBtn: { backgroundColor: Arena.neon, borderRadius: Radius.r8, paddingHorizontal: 10, paddingVertical: 6, marginTop: 6 },
   confirmBtnDisabled: { opacity: 0.6 },
   confirmBtnText: { color: Arena.buttonLabelPrimary, fontSize: 11, fontWeight: '900' },
+  rejectBtn: { borderWidth: 1, borderColor: Arena.error, borderRadius: Radius.r8, paddingHorizontal: 10, paddingVertical: 5, marginTop: 6 },
+  rejectBtnText: { color: Arena.error, fontSize: 11, fontWeight: '800' },
   paidBadge: { backgroundColor: Arena.successBg, borderRadius: Radius.r999, paddingHorizontal: 10, paddingVertical: 5, marginTop: 5 },
   paidBadgeText: { color: Arena.success, fontSize: 11, fontWeight: '800' },
   reportedText: { fontSize: 11, fontWeight: '700', color: Arena.warning, marginTop: 4 },

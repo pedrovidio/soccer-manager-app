@@ -50,6 +50,8 @@ function LoginFormComponent({
         textContentType="password"
         value={password}
         onChangeText={onPasswordChange}
+        returnKeyType="go"
+        onSubmitEditing={() => { if (!loading) onSubmit(); }}
         trailingAction={(
           <TouchableOpacity activeOpacity={0.75} onPress={onForgotPasswordPress}>
             <Text style={styles.forgotLink}>Esqueceu a senha?</Text>

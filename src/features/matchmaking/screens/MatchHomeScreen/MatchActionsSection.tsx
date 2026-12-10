@@ -27,7 +27,10 @@ function MatchActionsSectionComponent({ controller }: MatchActionsSectionProps) 
   if (isFinished || isCancelled) return null;
 
   const isParticipant = summary.currentPresence?.status === 'CONFIRMED';
-  const showCheckIn = summary.phase !== 'TEAMS_DRAWN';
+  // Fora da lista do grupo (ex.: avulso com convite pendente): a entrada é pelo convite, não pelo check-in.
+  const outsideGroupList = !summary.currentPresence && !isAdmin;
+  // Com o jogo em andamento não dá mais para entrar ou sair da lista.
+  const showCheckIn = summary.phase !== 'TEAMS_DRAWN' && data.status !== 'IN_PROGRESS';
   const showDrawTeams = isAdmin && summary.canDrawTeams;
 
   if (!showCheckIn && !showDrawTeams) return null;
@@ -37,7 +40,11 @@ function MatchActionsSectionComponent({ controller }: MatchActionsSectionProps) 
       <Text style={s.sectionTitle}>Acoes da partida</Text>
       <View style={s.matchActionsCard}>
         {showCheckIn && (
-          isParticipant ? (
+          outsideGroupList ? (
+            <Text style={[s.secondaryActionText, { color: Arena.textMuted }]}>
+              Para entrar neste jogo, aceite o convite nas notificacoes.
+            </Text>
+          ) : isParticipant ? (
             <TouchableOpacity
               style={[s.secondaryActionBtn, s.secondaryActionDanger]}
               onPress={confirmCancelPresence}

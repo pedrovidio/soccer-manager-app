@@ -17,7 +17,7 @@ function SearchBarComponent({ query, searching, onSearch }: Props) {
         <Ionicons name="search-outline" size={18} color={Arena.neon} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Buscar por nome..."
+          placeholder="Buscar por nome ou e-mail completo"
           placeholderTextColor={Arena.textSubtle}
           value={query}
           onChangeText={onSearch}

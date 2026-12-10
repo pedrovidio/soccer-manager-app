@@ -9,6 +9,7 @@ import { queryKeys } from '@lib/queryKeys';
 import { deriveMatchPhase, minimumConfirmedFor } from '../utils/matchPhase';
 import { formatDateTime } from '../utils/formatters';
 import { matchApi } from '../services/matchApi';
+import { liveMatchApi } from '@features/matches/services/liveMatchApi';
 import { Gender, GuestSlotConfig, NearbyAthlete, PresenceStatus, SpotApplication } from '../types';
 import { useDebouncedGuestConfig } from './useDebouncedGuestConfig';
 
@@ -38,7 +39,7 @@ export function useMatchHomeController() {
   const [ratingStars, setRatingStars] = useState<Record<string, number>>({});
   const [savedRatingStars, setSavedRatingStars] = useState<Record<string, number>>({});
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['match-detail', matchId],
     queryFn: () => matchApi.getDetail(matchId!, athleteId),
     enabled: !!matchId,
@@ -55,6 +56,14 @@ export function useMatchHomeController() {
     setScoreA(firstScore !== undefined ? String(firstScore.goals) : '');
     setScoreB(secondScore !== undefined ? String(secondScore.goals) : '');
   }, [data?.score]);
+
+  // Vagas para avulsos: começa com o que falta para lotar (ou com o que já foi aberto). Só ao abrir o jogo.
+  useEffect(() => {
+    if (!data) return;
+    const free = Math.max(1, data.totalVacancies - data.confirmedCount);
+    setGuestVacancies(data.guestConfig?.guestVacancies ?? free);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data?.id]);
 
   useEffect(() => {
     const ratings = data?.myRatings ?? {};
@@ -149,11 +158,27 @@ export function useMatchHomeController() {
     onSuccess: () => {
       setFinishModalVisible(false);
       setFinishComment('');
+      // Atualiza a tela na hora; o refetch abaixo traz o resto (placar, avaliações).
+      qc.setQueryData(['match-detail', matchId], (old: any) => (old ? { ...old, status: 'FINISHED' } : old));
       qc.invalidateQueries({ queryKey: ['match-detail', matchId] });
+      if (groupId) qc.invalidateQueries({ queryKey: queryKeys.groupHome(groupId) });
       Alert.alert('Sucesso', 'Jogo finalizado com sucesso');
       refetch();
     },
     onError: (error: any) => Alert.alert('Erro', error?.response?.data?.error || 'Nao foi possivel finalizar o jogo'),
+  });
+
+  // Admin inicia o jogo antes do horário (com quórum); sem isso ele só começa sozinho no horário marcado.
+  const startMatchMutation = useMutation({
+    mutationFn: () => liveMatchApi.start(matchId!),
+    onSuccess: () => {
+      // Atualiza a tela na hora; o refetch traz os times sorteados.
+      qc.setQueryData(['match-detail', matchId], (old: any) => (old ? { ...old, status: 'IN_PROGRESS' } : old));
+      qc.invalidateQueries({ queryKey: ['match-detail', matchId] });
+      if (groupId) qc.invalidateQueries({ queryKey: queryKeys.groupHome(groupId) });
+      refetch();
+    },
+    onError: (error: any) => Alert.alert('Erro', error?.response?.data?.error || 'Nao foi possivel iniciar o jogo'),
   });
 
   const reportSpotPaymentMutation = useMutation({
@@ -306,12 +331,8 @@ export function useMatchHomeController() {
       minimumConfirmed,
       phase,
       canDrawTeams: isAdmin && phase === 'CONFIRMED_WAITING_DRAW',
-      shouldSuggestSpot: (() => {
-        if (!isAdmin || phase !== 'WAITING_CONFIRMATION' || confirmed >= minimumConfirmed) return false;
-        const matchTime = new Date(data.date).getTime();
-        const oneHourMs = 60 * 60 * 1000;
-        return (matchTime - Date.now()) <= oneHourMs;
-      })(),
+      // Abaixo do quórum o admin sempre vê o atalho para convidar avulsos (é o único caminho para a tela).
+      shouldSuggestSpot: isAdmin && phase === 'WAITING_CONFIRMATION' && confirmed < minimumConfirmed,
       pendingSpotApplications: spotApplications.filter((application) => application.status === 'PENDING'),
     };
   }, [athleteId, data, isAdmin, presenceFilter, spotApplications]);
@@ -334,6 +355,9 @@ export function useMatchHomeController() {
     groupId,
     guestOpen,
     guestVacancies,
+    loadErrorMessage: (error as any)?.response?.status === 403
+      ? 'Voce nao participa deste jogo. So membros do grupo, confirmados e convidados podem ver.'
+      : undefined,
     isAdmin,
     isError,
     isLoading,
@@ -364,6 +388,7 @@ export function useMatchHomeController() {
     closeGuestMutation,
     confirmCancelPresence,
     finishMatchMutation,
+    startMatchMutation,
     goToEdit,
     goToGuests,
     goToLiveMatch,

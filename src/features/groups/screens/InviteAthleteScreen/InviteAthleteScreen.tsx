@@ -1,5 +1,5 @@
 import React from 'react';
-import { SafeAreaView } from 'react-native';
+import { SafeAreaView, Text, View } from 'react-native';
 import { InviteHeader } from './InviteHeader';
 import { InviteSections } from './InviteSections';
 import { SearchBar } from './SearchBar';
@@ -11,7 +11,14 @@ export function InviteAthleteScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <InviteHeader groupId={controller.groupId} groupName={controller.groupName} />
+      <InviteHeader groupId={controller.groupId} groupName={controller.groupName} hideShare={!!controller.blockedMessage} />
+      {controller.blockedMessage ? (
+        <View style={styles.emptyWrap}>
+          <Text style={styles.emptyTitle}>Sem acesso</Text>
+          <Text style={styles.emptyText}>{controller.blockedMessage}</Text>
+        </View>
+      ) : (
+      <>
       <SearchBar query={controller.query} searching={controller.searching} onSearch={controller.handleSearch} />
       <InviteSections
         sections={controller.sections}
@@ -21,6 +28,8 @@ export function InviteAthleteScreen() {
         onInvite={controller.handleInvite}
         onResend={controller.handleResend}
       />
+      </>
+      )}
     </SafeAreaView>
   );
 }

@@ -31,7 +31,7 @@ export default function MatchHomeScreen() {
     return (
       <SafeAreaView style={[s.safe, s.center]}>
         <Ionicons name="alert-circle-outline" size={40} color={Arena.error} />
-        <Text style={s.errorText}>Erro ao carregar a partida</Text>
+        <Text style={s.errorText}>{controller.loadErrorMessage ?? 'Erro ao carregar a partida'}</Text>
         <TouchableOpacity style={s.retryBtn} onPress={() => controller.refetch()}>
           <Text style={s.retryText}>Tentar novamente</Text>
         </TouchableOpacity>

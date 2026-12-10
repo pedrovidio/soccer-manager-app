@@ -1,5 +1,5 @@
 import { httpClient } from '@lib/httpClient';
-import { CreateGroupPayload, UpdateGroupPayload, GroupResponse, GroupHomeData, GroupInviteItem, AthleteSearchResult, FavoriteSpotAthlete, GroupFinanceFilters, GroupFinanceReport, GroupExpensePayload } from '../groupTypes';
+import { CreateGroupPayload, UpdateGroupPayload, GroupResponse, GroupHomeData, GroupInviteItem, AthleteSearchResult, FavoriteSpotAthlete, GroupFinanceFilters, GroupFinanceReport, GroupExpensePayload, GroupCourtRental, CourtRentalContractPayload } from '../groupTypes';
 
 function buildPhotoFormData(uri: string) {
   const extension = uri.split('.').pop()?.split('?')[0]?.toLowerCase() || 'jpg';
@@ -44,6 +44,30 @@ export const groupApi = {
   confirmSpotPayment: (transactionId: string) =>
     httpClient.patch(`/spot-payments/${transactionId}/confirm`).then((r) => r.data),
 
+  courtRental: (groupId: string) =>
+    httpClient.get<GroupCourtRental>(`/groups/${groupId}/court-rental`).then((r) => r.data),
+
+  createCourtContract: (groupId: string, payload: CourtRentalContractPayload) =>
+    httpClient.post(`/groups/${groupId}/court-rental-contracts`, payload).then((r) => r.data),
+
+  endCourtContract: (contractId: string) =>
+    httpClient.patch(`/court-rental-contracts/${contractId}/end`).then((r) => r.data),
+
+  markCourtRentalPaid: (transactionId: string) =>
+    httpClient.post(`/court-rental-payments/${transactionId}/mark-paid`).then((r) => r.data),
+
+  respondCourtContract: (contractId: string, accept: boolean) =>
+    httpClient.patch(`/court-rental-contracts/${contractId}/respond`, { accept }).then((r) => r.data),
+
+  reportCourtRentalPayment: (transactionId: string) =>
+    httpClient.post(`/court-rental-payments/${transactionId}/report`).then((r) => r.data),
+
+  rejectMonthlyPayment: (transactionId: string, reason?: string) =>
+    httpClient.patch(`/monthly-payments/${transactionId}/reject`, reason ? { reason } : {}).then((r) => r.data),
+
+  rejectSpotPayment: (transactionId: string, reason?: string) =>
+    httpClient.patch(`/spot-payments/${transactionId}/reject`, reason ? { reason } : {}).then((r) => r.data),
+
   update: (groupId: string, payload: UpdateGroupPayload) =>
     httpClient.patch(`/groups/${groupId}`, payload).then((r) => r.data),
 
@@ -65,7 +89,8 @@ export const groupApi = {
     httpClient
       .get<AthleteSearchResult[]>('/groups/athletes/search', {
         params: {
-          ...(query       && { name: query }),
+          // Com @ busca pelo e-mail completo; o servidor nunca devolve e-mails.
+          ...(query       && (query.includes('@') ? { email: query } : { name: query })),
           ...(groupId     && { groupId }),
           ...(requesterId && { requesterId }),
         },

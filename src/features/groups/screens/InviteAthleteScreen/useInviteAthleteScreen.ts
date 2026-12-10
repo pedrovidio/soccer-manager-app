@@ -140,6 +140,8 @@ export function useInviteAthleteScreen() {
     resendMap,
     searching: searchQuery.isFetching,
     sections,
+    // Recusa da API (ex.: quem não é admin do grupo): mostra o motivo em vez de "Nenhum atleta encontrado".
+    blockedMessage: ((suggestionsQuery.error ?? searchQuery.error) as any)?.response?.data?.error as string | undefined,
   };
 }
 
@@ -150,7 +152,6 @@ function buildPendingInvite(athlete: AthleteSearchResult): GroupInviteItem {
     name: athlete.name,
     position: athlete.position,
     overall: athlete.overall,
-    email: athlete.email,
     status: 'PENDING',
     createdAt: new Date().toISOString(),
   };

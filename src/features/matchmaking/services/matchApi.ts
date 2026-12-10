@@ -1,6 +1,6 @@
 import { httpClient } from '@lib/httpClient';
 import { z } from 'zod';
-import { Match, MatchDetail, GuestSlotConfig, NearbyAthlete, SpotPayment, MatchmakingResponse, SpotMarketplaceMatch, SpotApplication } from '../types';
+import { CourtOption, Match, MatchDetail, GuestSlotConfig, NearbyAthlete, SpotPayment, MatchmakingResponse, SpotMarketplaceMatch, SpotApplication } from '../types';
 
 export const registerRatingRequestSchema = z.object({
   evaluatedAthleteId: z.string(),
@@ -24,9 +24,24 @@ export interface CreateMatchPayload {
   minAge: number;
   maxAge: number;
   isRecurring: boolean;
+  /** Quadra cadastrada: o aluguel dela é cobrado do grupo depois do jogo. */
+  courtId?: string;
+  /** Quadra não parceira digitada pelo admin: lembrete de pagar depois do jogo. */
+  externalCourt?: { name: string; pixKey: string; rentalPrice: number };
 }
 
+export type MatchCourtChoice = { courtId: string } | { externalCourt: { name: string; pixKey: string; rentalPrice: number } };
+
 export const matchApi = {
+  searchCourts: (filters: { query?: string; type?: CourtOption['type'] }) =>
+    httpClient.get<CourtOption[]>('/courts/search', { params: filters }).then((r) => r.data),
+
+  setMatchCourt: (matchId: string, choice: MatchCourtChoice) =>
+    httpClient.put(`/matches/${matchId}/court`, choice).then((r) => r.data),
+
+  removeMatchCourt: (matchId: string) =>
+    httpClient.delete(`/matches/${matchId}/court`).then((r) => r.data),
+
   listByGroup: (groupId: string) =>
     httpClient.get<Match[]>(`/groups/${groupId}/matches`).then((r) => r.data),
 

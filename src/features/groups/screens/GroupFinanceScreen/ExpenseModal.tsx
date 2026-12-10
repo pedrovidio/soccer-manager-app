@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { ActivityIndicator, Modal, Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Arena } from '@ui/tokens/theme';
+import { maskCurrency } from '@ui/utils/masks';
 import { ExpenseKind } from './types';
 import { styles } from './styles';
 
@@ -38,9 +39,9 @@ function ExpenseModalComponent({
           <TextInput
             style={styles.input}
             value={amount}
-            onChangeText={onAmountChange}
+            onChangeText={(value) => onAmountChange(maskCurrency(value))}
             keyboardType="decimal-pad"
-            placeholder="0,00"
+            placeholder="R$ 0,00"
             placeholderTextColor={Arena.textSubtle}
           />
           <Text style={styles.inputLabel}>Descricao</Text>

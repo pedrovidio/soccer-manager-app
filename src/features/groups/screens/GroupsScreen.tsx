@@ -103,7 +103,7 @@ function GroupCard({ group, isFavorite, onFavorite, onPress }: {
         ) : null}
         <View style={s.cardMeta}>
           <Ionicons name="people-outline" size={12} color={Colors.n500} />
-          <Text style={s.cardMetaText}>{group.memberIds.length} membros</Text>
+          <Text style={s.cardMetaText}>{new Set([...(group.adminIds ?? []), ...group.memberIds]).size} membros</Text>
         </View>
       </View>
       <TouchableOpacity onPress={onFavorite} hitSlop={12} activeOpacity={0.7}>

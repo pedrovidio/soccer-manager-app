@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFeatureAccess } from '@features/app-config/hooks/useFeatureAccess';
 import { Arena } from '@ui/tokens/theme';
@@ -13,7 +13,7 @@ type MatchInfoCardProps = {
 
 function MatchInfoCardComponent({ controller }: MatchInfoCardProps) {
   const liveMatchAccess = useFeatureAccess('LIVE_MATCH_SCORE');
-  const { data, finishMatchMutation, goToLiveMatch, isAdmin, setFinishModalVisible, summary } = controller;
+  const { data, finishMatchMutation, startMatchMutation, goToLiveMatch, isAdmin, setFinishModalVisible, summary } = controller;
   if (!data || !summary) return null;
 
   const isFinished = data.status === 'FINISHED';
@@ -53,6 +53,30 @@ function MatchInfoCardComponent({ controller }: MatchInfoCardProps) {
           <Ionicons name="radio-outline" size={18} color={Arena.buttonLabelPrimary} />
           <Text style={s.liveMatchBtnText}>Transmissao ao Vivo</Text>
         </TouchableOpacity>
+      )}
+
+      {isAdmin && data.status === 'SCHEDULED' && (summary.phase === 'CONFIRMED_WAITING_DRAW' || summary.phase === 'TEAMS_DRAWN') && (
+        <View style={s.adminActionsRow}>
+          <TouchableOpacity
+            style={[s.actionBtn, s.actionBtnFinish]}
+            onPress={() => Alert.alert('Iniciar o jogo agora?', 'Sem os times sorteados, o app sorteia na hora. Depois de iniciar, a presenca nao pode mais mudar.', [
+              { text: 'Cancelar', style: 'cancel' },
+              { text: 'Iniciar', onPress: () => startMatchMutation.mutate() },
+            ])}
+            disabled={startMatchMutation.isPending}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+          >
+            {startMatchMutation.isPending ? (
+              <ActivityIndicator color={Arena.success} size="small" />
+            ) : (
+              <>
+                <Ionicons name="play-circle" size={16} color={Arena.success} />
+                <Text style={s.actionBtnTextFinish}>Iniciar jogo</Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
       )}
 
       {isAdmin && data.status === 'IN_PROGRESS' && (

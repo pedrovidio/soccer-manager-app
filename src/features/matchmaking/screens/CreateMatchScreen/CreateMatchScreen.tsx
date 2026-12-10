@@ -1,6 +1,7 @@
 import React from 'react';
 import { SafeAreaView, ScrollView, View } from 'react-native';
 import { CancelMatchModal } from './CancelMatchModal';
+import { CourtField } from './CourtField';
 import { CreateMatchHeader } from './CreateMatchHeader';
 import { DangerZone } from './DangerZone';
 import { DateTimeFields } from './DateTimeFields';
@@ -34,6 +35,15 @@ export default function CreateMatchScreen() {
           onDateChange={form.onDateChange}
           onTimeChange={form.onTimeChange}
         />
+        {!form.matchData?.court?.organizedByVenue && (
+          <CourtField
+            matchType={form.type}
+            value={form.court}
+            onSelect={form.handleCourtSelect}
+            onManual={form.handleManualCourt}
+            onClear={form.clearCourt}
+          />
+        )}
         <LocationField
           value={form.location}
           coords={form.coords}

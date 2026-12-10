@@ -77,12 +77,25 @@ export interface MatchDetail {
   homeTeamName: string;
   awayTeamName: string;
   teamComposition?: TeamComposition | null;
+  /** Quadra do jogo: escolhida pelo admin (aluguel cobrado do grupo) ou jogo organizado pela quadra. */
+  court?: {
+    /** Vazio quando a quadra não é parceira (dados digitados pelo admin). */
+    courtId: string | null;
+    courtName: string;
+    venueName: string;
+    rentalPrice: number;
+    organizedByVenue: boolean;
+    isExternal?: boolean;
+    /** Chave Pix da quadra não parceira (só para admins). */
+    pixKey?: string | null;
+  } | null;
   mySpotPayment?: {
     id: string;
     amount: number;
     status: 'PENDING' | 'PAID' | 'CANCELLED';
     dueDate?: string | null;
     paymentReportedAt?: string | null;
+    pixKey?: string | null;
   } | null;
   score?: {
     scores: { teamName: string; goals: number }[];
@@ -176,4 +189,18 @@ export interface SpotApplication {
   overall: number;
   isEligibleNow: boolean;
   isPremium?: boolean;
+}
+
+/** Quadra cadastrada no app que o admin pode escolher para o jogo. */
+export interface CourtOption {
+  courtId: string;
+  courtName: string;
+  type: 'CAMPO' | 'SOCIETY' | 'FUTSAL';
+  rentalPrice: number;
+  venueId: string;
+  venueName: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  venueOwnerId: string;
 }
