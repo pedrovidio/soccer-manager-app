@@ -8,7 +8,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.naoficosemjogar.com.br",
+        "EXPO_PUBLIC_API_URL": "https://soccer-manager-server-6j50.onrender.com",
         "EXPO_PUBLIC_INVITE_BASE_URL": "https://app.naoficosemjogar.com.br",
         "EXPO_PUBLIC_SUPABASE_URL": "https://xgwzffjkftazozjwtvos.supabase.co",
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_x4Be-nvOYQu-5KeFd4pgwQ_2DUJH2yk",
@@ -22,7 +22,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.naoficosemjogar.com.br",
+        "EXPO_PUBLIC_API_URL": "https://soccer-manager-server-6j50.onrender.com",
         "EXPO_PUBLIC_INVITE_BASE_URL": "https://app.naoficosemjogar.com.br",
         "EXPO_PUBLIC_SUPABASE_URL": "https://xgwzffjkftazozjwtvos.supabase.co",
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_x4Be-nvOYQu-5KeFd4pgwQ_2DUJH2yk",
@@ -33,7 +33,7 @@
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.naoficosemjogar.com.br",
+        "EXPO_PUBLIC_API_URL": "https://soccer-manager-server-6j50.onrender.com",
         "EXPO_PUBLIC_INVITE_BASE_URL": "https://app.naoficosemjogar.com.br",
         "EXPO_PUBLIC_SUPABASE_URL": "https://xgwzffjkftazozjwtvos.supabase.co",
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_x4Be-nvOYQu-5KeFd4pgwQ_2DUJH2yk",
