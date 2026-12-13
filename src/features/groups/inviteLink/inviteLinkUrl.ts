@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 /**
  * Endereço público onde a página do convite abre (a versão web do app).
  * - Web (pwa): o próprio endereço do site.
- * - Celular: EXPO_PUBLIC_INVITE_BASE_URL (ex.: https://naoficosemjogar.app). Sem ele, não há link para enviar.
+ * - Celular: EXPO_PUBLIC_INVITE_BASE_URL (https://app.naoficosemjogar.com.br, em eas.json). Sem ele, não há link para enviar.
  */
 export function inviteBaseUrl(): string | null {
   const fromEnv = process.env.EXPO_PUBLIC_INVITE_BASE_URL?.trim();
