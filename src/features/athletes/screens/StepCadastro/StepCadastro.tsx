@@ -1,6 +1,8 @@
 import React from 'react';
 import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { isStickerCameraSupported } from '@features/athletes/stickerCamera/stickerCutout';
 import { Arena } from '@ui/tokens/theme';
 import { maskDate } from '@ui/utils/masks';
 import { FormField, ChipRow, Input } from '@ui/primitives';
@@ -11,6 +13,9 @@ import { useStepCadastro } from './useStepCadastro';
 
 export default function StepCadastro(props: StepCadastroProps) {
   const controller = useStepCadastro(props);
+  const router = useRouter();
+  // Onde a câmera com recorte funciona (PWA), ela é o caminho principal: a foto vira a figurinha.
+  const canShootSticker = isStickerCameraSupported();
 
   return (
     <View>
@@ -28,7 +33,17 @@ export default function StepCadastro(props: StepCadastroProps) {
               : <Ionicons name="camera" size={18} color={Arena.bgDeep} />}
           </View>
         </TouchableOpacity>
-        <Text style={styles.photoHint}>Toque para alterar a foto</Text>
+        {canShootSticker ? (
+          <>
+            <TouchableOpacity style={styles.stickerShoot} onPress={() => router.push('/athletes/sticker-camera' as any)} accessibilityRole="button">
+              <Ionicons name="camera" size={18} color={Arena.neon} />
+              <Text style={styles.stickerShootText}>Tirar foto da figurinha</Text>
+            </TouchableOpacity>
+            <Text style={styles.photoHint}>O app tira o fundo e encaixa você na figurinha. Tocar na foto acima escolhe da galeria (fica redonda, sem figurinha).</Text>
+          </>
+        ) : (
+          <Text style={styles.photoHint}>Toque para alterar a foto</Text>
+        )}
       </View>
 
       <FormField label="Nome completo">
