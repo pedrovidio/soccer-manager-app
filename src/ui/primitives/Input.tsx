@@ -4,7 +4,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { Arena } from '../tokens/theme';
 import { styles } from './styles';
 
-/** Campo de texto do app. Campos de senha (secureTextEntry) ganham o "olho" para mostrar ou ocultar. */
+/**
+ * Campo de texto do app. Campos de senha (secureTextEntry) ganham o "olho":
+ * olho aberto = senha à mostra; olho riscado = senha escondida. Tocar alterna.
+ */
 function InputComponent({ style, placeholderTextColor = Arena.textSubtle, secureTextEntry, ...props }: TextInputProps) {
   const [visible, setVisible] = useState(false);
   if (!secureTextEntry) {
@@ -25,7 +28,7 @@ function InputComponent({ style, placeholderTextColor = Arena.textSubtle, secure
         accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
         style={styles.eyeButton}
       >
-        <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={Arena.textSubtle} />
+        <Ionicons name={visible ? 'eye-outline' : 'eye-off-outline'} size={20} color={Arena.textSubtle} />
       </TouchableOpacity>
     </View>
   );

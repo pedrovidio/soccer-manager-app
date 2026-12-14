@@ -123,7 +123,7 @@ function LabeledInput({ label, icon, trailingAction, style, secureTextEntry, ...
             accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
             style={styles.eyeButton}
           >
-            <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={Colors.n400} />
+            <Ionicons name={visible ? 'eye-outline' : 'eye-off-outline'} size={20} color={Colors.n400} />
           </TouchableOpacity>
         ) : null}
       </View>
