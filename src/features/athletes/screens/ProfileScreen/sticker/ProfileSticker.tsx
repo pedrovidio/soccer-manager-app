@@ -51,7 +51,8 @@ export const ProfileSticker = memo(ProfileStickerComponent);
 
 function StickerPhoto({ stickerPhotoUrl, shirt, collar }: { stickerPhotoUrl?: string | null; shirt: string; collar: string }) {
   if (stickerPhotoUrl) {
-    return <Image source={{ uri: stickerPhotoUrl }} style={s.photoImage} resizeMode="contain" accessibilityIgnoresInvertColors />;
+    // Recorte quadrado: ocupa toda a largura e se alinha pela base. Ombros e braços chegam até a borda da figurinha.
+    return <Image source={{ uri: stickerPhotoUrl }} style={s.photoImage} resizeMode="cover" accessibilityIgnoresInvertColors />;
   }
   return (
     <View style={s.silhouette} pointerEvents="none">

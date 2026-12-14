@@ -121,6 +121,14 @@ export const athleteApi = {
     }
   },
 
+  /** Figurinha: PNG sem fundo recortado no próprio aparelho. Vai para o Supabase Storage e a URL fica no perfil. */
+  uploadStickerPhoto: async (athleteId: string, pngUri: string) => {
+    const stickerPhotoUrl = await uploadImageToSupabaseStorage({ bucket: 'athlete-photos', uri: pngUri });
+    return httpClient
+      .patch(`/athletes/${athleteId}/sticker-photo-url`, { stickerPhotoUrl })
+      .then((r) => r.data as { stickerPhotoUrl: string });
+  },
+
   getAssessment: (athleteId: string) =>
     httpClient.get<AssessmentData>(`/athletes/${athleteId}/assessment`).then((r) => r.data),
 

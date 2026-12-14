@@ -2,6 +2,8 @@ import { StyleSheet } from 'react-native';
 import { Arena, Colors, Radius, Spacing } from '@ui/tokens/theme';
 
 export const styles = StyleSheet.create({
+  stickerShoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46, borderRadius: Radius.r16, borderWidth: 1, borderStyle: 'dashed', borderColor: Arena.neonBorder, backgroundColor: Arena.neonSoft },
+  stickerShootText: { fontSize: 14, fontWeight: '900', color: Arena.neon },
   safe: { flex: 1, backgroundColor: Arena.bg },
   center: { justifyContent: 'center', alignItems: 'center' },
   scroll: { padding: Spacing.lg, paddingBottom: 88, gap: 12 },

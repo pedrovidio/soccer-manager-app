@@ -13,7 +13,7 @@ export const stickerStyles = StyleSheet.create({
   editBtn: { position: 'absolute', top: 0, right: 0, zIndex: 3, width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(12,21,24,0.85)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
 
   /* foto / silhueta */
-  photoImage: { ...StyleSheet.absoluteFillObject },
+  photoImage: { position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', aspectRatio: 1 },
   silhouette: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   silHead: { width: 54, height: 62, borderRadius: 28, backgroundColor: '#C98E68', borderTopWidth: 14, borderTopColor: '#2B1C14' },
   silNeck: { width: 20, height: 14, backgroundColor: '#C98E68', marginTop: -4 },
@@ -50,7 +50,7 @@ export const stickerStyles = StyleSheet.create({
   shinePos: { fontSize: 13, fontWeight: '900', letterSpacing: 0.8, color: '#F8FAFC', marginTop: 2 },
   shineTier: { position: 'absolute', top: 14, right: 14, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: '#E3B341' },
   shineTierText: { fontSize: 10, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase', color: '#3A2A00' },
-  shinePhoto: { height: 170, marginBottom: 6 },
+  shinePhoto: { height: 170, marginBottom: 6, overflow: 'hidden', borderRadius: 10 },
   shineName: { alignItems: 'center' },
   shineFirst: { fontSize: 12, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase', color: 'rgba(248,250,252,0.65)' },
   shineRest: { fontSize: 22, fontWeight: '900', textTransform: 'uppercase', color: '#F8FAFC', lineHeight: 24 },

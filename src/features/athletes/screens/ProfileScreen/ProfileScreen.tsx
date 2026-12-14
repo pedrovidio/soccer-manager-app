@@ -8,6 +8,7 @@ import { ProfileHero } from './ProfileHero';
 import { ProfileSticker } from './sticker/ProfileSticker';
 import { styles } from './styles';
 import { useProfileScreen } from './useProfileScreen';
+import { isStickerCameraSupported } from '../../stickerCamera/stickerCutout';
 
 export function ProfileScreen() {
   const controller = useProfileScreen();
@@ -47,6 +48,12 @@ export function ProfileScreen() {
             onEdit={controller.goEditProfile}
           />
         )}
+        {isStickerCameraSupported() ? (
+          <TouchableOpacity style={styles.stickerShoot} onPress={controller.goStickerCamera} accessibilityRole="button">
+            <Ionicons name="camera" size={18} color={Arena.neon} />
+            <Text style={styles.stickerShootText}>{profile.stickerPhotoUrl ? 'Tirar outra foto da figurinha' : 'Tirar foto da figurinha'}</Text>
+          </TouchableOpacity>
+        ) : null}
         <PromotionCard
           canPromote={controller.promotionInfo.canPromote}
           isCurrentlyFeatured={controller.promotionInfo.isCurrentlyFeatured}

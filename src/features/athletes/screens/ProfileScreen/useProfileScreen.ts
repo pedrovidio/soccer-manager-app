@@ -55,6 +55,7 @@ export function useProfileScreen() {
 
   const goEditProfile = useCallback(() => router.push('/athletes/edit-profile' as any), [router]);
   const goGroups = useCallback(() => router.push('/groups' as any), [router]);
+  const goStickerCamera = useCallback(() => router.push('/athletes/sticker-camera' as any), [router]);
   const canDeleteAccount = deleteConfirmation.trim() === DELETE_CONFIRMATION_TEXT;
 
   const openDeleteAccountModal = useCallback(() => {
@@ -204,6 +205,7 @@ export function useProfileScreen() {
       isDeleting: isDeletingAccount,
     },
     goEditProfile,
+    goStickerCamera,
     goGroups,
     confirmLogout,
     openDeleteAccountModal,
