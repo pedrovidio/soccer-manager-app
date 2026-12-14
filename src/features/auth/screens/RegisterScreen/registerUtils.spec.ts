@@ -13,8 +13,9 @@ describe('registerUtils', () => {
   });
 
   it('keeps the personal step rules (gender is still required)', () => {
-    const base = { name: 'Ana', email: 'ana@x.com', password: '123456', confirmPassword: '123456', birthDate: '15/03/1994', gender: '' } as any;
+    const base = { name: 'Ana', email: 'ana@x.com', password: 'Bola na rede 10', confirmPassword: 'Bola na rede 10', birthDate: '15/03/1994', gender: '' } as any;
     expect(validatePersonalStep(base)).toBe('Selecione seu gênero.');
     expect(validatePersonalStep({ ...base, gender: 'F' })).toBeNull();
+    expect(validatePersonalStep({ ...base, gender: 'F', password: '123456', confirmPassword: '123456' })).toMatch('8 caracteres');
   });
 });

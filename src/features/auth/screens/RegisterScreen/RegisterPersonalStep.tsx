@@ -2,6 +2,8 @@ import React, { memo, useCallback } from 'react';
 import { Text, View } from 'react-native';
 import { FormField, ChipRow, Input } from '@ui/primitives';
 import { maskDate } from '@ui/utils/masks';
+import { Arena } from '@ui/tokens/theme';
+import { PASSWORD_RULES_HINT } from '@features/auth/utils/passwordPolicy';
 import { GENDERS } from './options';
 import { styles } from './styles';
 import { RegisterStepProps } from './types';
@@ -48,6 +50,7 @@ function RegisterPersonalStepComponent({ form, setField }: RegisterStepProps) {
           <FormField label="Senha">
             <Input
               placeholder="******"
+              autoComplete="new-password"
               secureTextEntry
               value={form.password}
               onChangeText={(value) => setField('password', value)}
@@ -65,6 +68,7 @@ function RegisterPersonalStepComponent({ form, setField }: RegisterStepProps) {
           </FormField>
         </View>
       </View>
+      <Text style={{ fontSize: 12, color: Arena.textSubtle, marginTop: -4 }}>{PASSWORD_RULES_HINT}</Text>
     </View>
   );
 }

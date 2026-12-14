@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AuthBrandLogo } from '@features/auth/components/AuthBrandLogo';
+import { PASSWORD_RULES_HINT, passwordProblem } from '@features/auth/utils/passwordPolicy';
 import { Button, FormField, Input } from '@ui/primitives';
 import { Arena } from '@ui/tokens/theme';
 import { useAuthMutations } from '../hooks/useAuthMutations';
@@ -37,8 +38,9 @@ export default function ResetPasswordScreen() {
       setValidationError('O código deve conter exatamente 6 dígitos.');
       return;
     }
-    if (password.length < 6) {
-      setValidationError('A nova senha deve ter pelo menos 6 caracteres.');
+    const weakPassword = passwordProblem(password, { email: normalizedEmail });
+    if (weakPassword) {
+      setValidationError(weakPassword);
       return;
     }
     if (password !== passwordConfirmation) {
@@ -96,7 +98,7 @@ export default function ResetPasswordScreen() {
               <FormField label="Nova senha">
                 <Input
                   autoComplete="new-password"
-                  placeholder="Mínimo de 6 caracteres"
+                  placeholder={PASSWORD_RULES_HINT}
                   secureTextEntry
                   value={password}
                   onChangeText={(value) => {

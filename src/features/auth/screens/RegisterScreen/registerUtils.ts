@@ -1,9 +1,11 @@
 import { RegisterFormData } from '@features/auth/registerTypes';
+import { passwordProblem } from '@features/auth/utils/passwordPolicy';
 
 export function validatePersonalStep(form: RegisterFormData) {
   if (!form.name.trim()) return 'Informe seu nome.';
   if (!form.email.includes('@')) return 'E-mail inválido.';
-  if (form.password.length < 6) return 'Senha deve ter ao menos 6 caracteres.';
+  const weakPassword = passwordProblem(form.password, { email: form.email });
+  if (weakPassword) return weakPassword;
   if (form.password !== form.confirmPassword) return 'As senhas não coincidem.';
   return validateBirthDate(form.birthDate) ?? (form.gender ? null : 'Selecione seu gênero.');
 }
