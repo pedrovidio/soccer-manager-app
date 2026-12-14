@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Arena, Colors } from '@ui/tokens/theme';
@@ -99,7 +99,8 @@ type LabeledInputProps = React.ComponentProps<typeof TextInput> & {
   trailingAction?: React.ReactNode;
 };
 
-function LabeledInput({ label, icon, trailingAction, style, ...props }: LabeledInputProps) {
+function LabeledInput({ label, icon, trailingAction, style, secureTextEntry, ...props }: LabeledInputProps) {
+  const [visible, setVisible] = useState(false);
   return (
     <View style={styles.fieldGroup}>
       <View style={styles.labelRow}>
@@ -111,8 +112,20 @@ function LabeledInput({ label, icon, trailingAction, style, ...props }: LabeledI
         <TextInput
           style={[styles.input, style]}
           placeholderTextColor="rgba(229, 231, 235, 0.42)"
+          secureTextEntry={secureTextEntry && !visible}
           {...props}
         />
+        {secureTextEntry ? (
+          <TouchableOpacity
+            onPress={() => setVisible((v) => !v)}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            accessibilityRole="button"
+            accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
+            style={styles.eyeButton}
+          >
+            <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={Colors.n400} />
+          </TouchableOpacity>
+        ) : null}
       </View>
     </View>
   );

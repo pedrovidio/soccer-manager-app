@@ -191,6 +191,10 @@ export const styles = StyleSheet.create({
   inputIcon: {
     marginRight: 10,
   },
+  eyeButton: {
+    marginLeft: 10,
+    padding: 2,
+  },
   input: {
     flex: 1,
     color: loginText,

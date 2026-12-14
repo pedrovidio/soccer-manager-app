@@ -1,10 +1,34 @@
-import React, { memo } from 'react';
-import { TextInput, type TextInputProps } from 'react-native';
+import React, { memo, useState } from 'react';
+import { TextInput, TouchableOpacity, View, type TextInputProps } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Arena } from '../tokens/theme';
 import { styles } from './styles';
 
-function InputComponent({ style, placeholderTextColor = Arena.textSubtle, ...props }: TextInputProps) {
-  return <TextInput style={[styles.input, style]} placeholderTextColor={placeholderTextColor} {...props} />;
+/** Campo de texto do app. Campos de senha (secureTextEntry) ganham o "olho" para mostrar ou ocultar. */
+function InputComponent({ style, placeholderTextColor = Arena.textSubtle, secureTextEntry, ...props }: TextInputProps) {
+  const [visible, setVisible] = useState(false);
+  if (!secureTextEntry) {
+    return <TextInput style={[styles.input, style]} placeholderTextColor={placeholderTextColor} {...props} />;
+  }
+  return (
+    <View style={styles.passwordWrap}>
+      <TextInput
+        style={[styles.input, styles.passwordInput, style]}
+        placeholderTextColor={placeholderTextColor}
+        secureTextEntry={!visible}
+        {...props}
+      />
+      <TouchableOpacity
+        onPress={() => setVisible((v) => !v)}
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        accessibilityRole="button"
+        accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
+        style={styles.eyeButton}
+      >
+        <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={Arena.textSubtle} />
+      </TouchableOpacity>
+    </View>
+  );
 }
 
 export const Input = memo(InputComponent);

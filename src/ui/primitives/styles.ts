@@ -2,6 +2,9 @@ import { StyleSheet } from 'react-native';
 import { Arena, Colors, Radius, Spacing } from '../tokens/theme';
 
 export const styles = StyleSheet.create({
+  passwordWrap: { position: 'relative', justifyContent: 'center' },
+  passwordInput: { paddingRight: 46 },
+  eyeButton: { position: 'absolute', right: 14, padding: 2 },
   input: {
     backgroundColor: Arena.graphiteElevated,
     borderWidth: 1,
