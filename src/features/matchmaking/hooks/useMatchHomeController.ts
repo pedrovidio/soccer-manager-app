@@ -251,20 +251,6 @@ export function useMatchHomeController() {
     );
   }, [cancelPresenceMutation]);
 
-  const matchmakingMutation = useMutation({
-    mutationFn: () => matchApi.matchmaking(matchId!, 2),
-    onSuccess: async () => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      await qc.refetchQueries({ queryKey: ['match-detail', matchId], type: 'active' });
-      qc.invalidateQueries({ queryKey: queryKeys.home(athleteId) });
-      qc.invalidateQueries({ queryKey: queryKeys.dashboard(athleteId) });
-    },
-    onError: (error: any) => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert('Erro', error?.response?.data?.error || 'Nao foi possivel montar os times.');
-    },
-  });
-
   const scoreMutation = useMutation({
     mutationFn: () => matchApi.registerScore(matchId!, Number(scoreA) || 0, Number(scoreB) || 0),
     onSuccess: () => {
@@ -331,6 +317,8 @@ export function useMatchHomeController() {
       minimumConfirmed,
       phase,
       canDrawTeams: isAdmin && phase === 'CONFIRMED_WAITING_DRAW',
+      // Times salvos e jogo ainda não começou: o admin pode sortear de novo.
+      canRedrawTeams: isAdmin && phase === 'TEAMS_DRAWN' && data.status === 'SCHEDULED',
       // Abaixo do quórum o admin sempre vê o atalho para convidar avulsos (é o único caminho para a tela).
       shouldSuggestSpot: isAdmin && phase === 'WAITING_CONFIRMATION' && confirmed < minimumConfirmed,
       pendingSpotApplications: spotApplications.filter((application) => application.status === 'PENDING'),
@@ -340,6 +328,10 @@ export function useMatchHomeController() {
   const goToEdit = useCallback(() => {
     router.push({ pathname: '/matches/create-match', params: { groupId, matchId } } as any);
   }, [groupId, matchId, router]);
+
+  const goToDrawTeams = useCallback(() => {
+    router.push({ pathname: '/matches/draw-teams', params: { matchId, groupId, isAdmin: isAdmin ? '1' : '0' } } as any);
+  }, [groupId, isAdmin, matchId, router]);
 
   const goToLiveMatch = useCallback(() => {
     router.push(`/matches/live/${matchId}` as any);
@@ -389,10 +381,10 @@ export function useMatchHomeController() {
     confirmCancelPresence,
     finishMatchMutation,
     startMatchMutation,
+    goToDrawTeams,
     goToEdit,
     goToGuests,
     goToLiveMatch,
-    matchmakingMutation,
     openGuestMutation,
     ratingMutation,
     reportSpotPaymentMutation,

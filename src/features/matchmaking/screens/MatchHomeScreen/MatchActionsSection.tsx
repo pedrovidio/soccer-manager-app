@@ -15,8 +15,8 @@ function MatchActionsSectionComponent({ controller }: MatchActionsSectionProps) 
     confirmCancelPresence,
     confirmPresenceMutation,
     data,
+    goToDrawTeams,
     isAdmin,
-    matchmakingMutation,
     summary,
   } = controller;
 
@@ -31,9 +31,11 @@ function MatchActionsSectionComponent({ controller }: MatchActionsSectionProps) 
   const outsideGroupList = !summary.currentPresence && !isAdmin;
   // Com o jogo em andamento não dá mais para entrar ou sair da lista.
   const showCheckIn = summary.phase !== 'TEAMS_DRAWN' && data.status !== 'IN_PROGRESS';
-  const showDrawTeams = isAdmin && summary.canDrawTeams;
+  const showDrawTeams = isAdmin && (summary.canDrawTeams || summary.canRedrawTeams);
+  // Sem quórum o botão aparece travado, para o admin saber que o sorteio existe e quando libera.
+  const drawLocked = isAdmin && summary.phase === 'WAITING_CONFIRMATION';
 
-  if (!showCheckIn && !showDrawTeams) return null;
+  if (!showCheckIn && !showDrawTeams && !drawLocked) return null;
 
   return (
     <View style={s.section}>
@@ -73,17 +75,21 @@ function MatchActionsSectionComponent({ controller }: MatchActionsSectionProps) 
 
         {showDrawTeams && (
           <View style={s.inlineActionRow}>
-            <TouchableOpacity
-              style={[s.secondaryActionBtn, s.flex1]}
-              onPress={() => matchmakingMutation.mutate()}
-              disabled={matchmakingMutation.isPending}
-              activeOpacity={0.7}
-            >
+            <TouchableOpacity style={[s.secondaryActionBtn, s.flex1]} onPress={goToDrawTeams} activeOpacity={0.7}>
               <Ionicons name="shuffle-outline" size={16} color={Arena.neon} />
-              <Text style={s.secondaryActionText}>
-                {matchmakingMutation.isPending ? 'Sorteando...' : 'Sortear times'}
-              </Text>
+              <Text style={s.secondaryActionText}>{summary.canRedrawTeams ? 'Sortear de novo' : 'Sortear times'}</Text>
             </TouchableOpacity>
+          </View>
+        )}
+
+        {drawLocked && (
+          <View style={s.inlineActionRow}>
+            <View style={[s.secondaryActionBtn, s.flex1, { opacity: 0.5 }]} accessibilityState={{ disabled: true }}>
+              <Ionicons name="lock-closed-outline" size={16} color={Arena.textMuted} />
+              <Text style={[s.secondaryActionText, { color: Arena.textMuted }]}>
+                Sortear times · libera com {summary.minimumConfirmed} confirmados
+              </Text>
+            </View>
           </View>
         )}
       </View>

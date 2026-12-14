@@ -77,6 +77,10 @@ export const matchApi = {
   cancelPresence: (matchId: string) =>
     httpClient.delete(`/matches/${matchId}/confirm-presence`).then((r) => r.data),
 
+  /** Salva os times escolhidos na tela de sorteio (todos os confirmados, cada um em um time). */
+  assignTeams: (matchId: string, homePlayerIds: string[], awayPlayerIds: string[]) =>
+    httpClient.put(`/matches/${matchId}/teams`, { homePlayerIds, awayPlayerIds }).then((r) => r.data),
+
   matchmaking: (matchId: string, teamsCount = 2) =>
     httpClient.post<MatchmakingResponse>(`/matches/${matchId}/matchmaking`, { teamsCount }).then((r) => r.data),
 

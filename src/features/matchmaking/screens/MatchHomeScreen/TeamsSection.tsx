@@ -1,5 +1,7 @@
 import React, { memo } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Arena } from '@ui/tokens/theme';
 import { posLabel } from '@features/matchmaking/utils/formatters';
 import { s } from '../MatchHomeScreen.styles';
 import { teamNameFallback } from './options';
@@ -10,7 +12,7 @@ type TeamsSectionProps = {
 };
 
 function TeamsSectionComponent({ controller }: TeamsSectionProps) {
-  const { athleteId, summary } = controller;
+  const { athleteId, goToDrawTeams, summary } = controller;
   if (!summary?.hasVisibleTeamComposition) return null;
 
   return (
@@ -43,6 +45,10 @@ function TeamsSectionComponent({ controller }: TeamsSectionProps) {
           );
         }}
       />
+      <TouchableOpacity style={[s.secondaryActionBtn, { marginTop: 8 }]} onPress={goToDrawTeams} activeOpacity={0.7}>
+        <Ionicons name="football-outline" size={16} color={Arena.neon} />
+        <Text style={s.secondaryActionText}>Ver os times na quadra</Text>
+      </TouchableOpacity>
     </View>
   );
 }
