@@ -23,10 +23,9 @@ export type ProfileStickerProps = {
   stickerPhotoUrl?: string | null;
   position: string;
   status: string;
-  rankGlobal: number;
+  /** Totais da carreira (todas as partidas). A posição no ranking fica na aba Ranking, por grupo. */
   points: number;
   goals: number;
-  isRankingLoading: boolean;
   onEdit: () => void;
 };
 
@@ -65,11 +64,6 @@ function StickerPhoto({ stickerPhotoUrl, shirt, collar }: { stickerPhotoUrl?: st
   );
 }
 
-function rankNumber(rankGlobal: number, isLoading: boolean) {
-  if (isLoading || rankGlobal <= 0) return '--';
-  return String(rankGlobal).padStart(2, '0');
-}
-
 function splitName(name: string) {
   const parts = name.trim().split(/\s+/);
   if (parts.length < 2) return { first: '', rest: name };
@@ -78,14 +72,14 @@ function splitName(name: string) {
 
 /* ---------- Figurinha de álbum (perfil normal) ---------- */
 
-function AlbumSticker({ name, overall, stickerPhotoUrl, position, status, rankGlobal, points, goals, isRankingLoading }: ProfileStickerProps) {
+function AlbumSticker({ name, overall, stickerPhotoUrl, position, status, points, goals }: ProfileStickerProps) {
   const stamp = STICKER_STATUS[status] ?? STICKER_STATUS.Ativo;
 
   return (
     <>
       <View style={s.albumPaper} accessible accessibilityLabel={`Figurinha de ${name}, overall ${overall}, ${status}`}>
         <View style={s.albumHead}>
-          <View style={s.albumNo}><Text style={s.albumNoText}>{rankNumber(rankGlobal, isRankingLoading)}</Text></View>
+          <View style={s.albumNo}><Text style={s.albumNoText}>{formatPositionLabel(position).slice(0, 3).toUpperCase()}</Text></View>
           <Text style={s.albumBrand} numberOfLines={1}>Não Fico Sem Jogar</Text>
           <Ionicons name="shield" size={18} color="#1F9D55" />
         </View>
@@ -121,7 +115,7 @@ function AlbumSticker({ name, overall, stickerPhotoUrl, position, status, rankGl
 
 /* ---------- Figurinha brilhante (Premium) ---------- */
 
-function ShineSticker({ name, overall, stickerPhotoUrl, position, status, rankGlobal, points, goals, isRankingLoading }: ProfileStickerProps) {
+function ShineSticker({ name, overall, stickerPhotoUrl, position, status, points, goals }: ProfileStickerProps) {
   const { first, rest } = splitName(name);
   const abbr = formatPositionLabel(position).slice(0, 3).toUpperCase();
   const alert = status !== 'Ativo' ? STICKER_STATUS[status] : undefined;
@@ -147,8 +141,7 @@ function ShineSticker({ name, overall, stickerPhotoUrl, position, status, rankGl
           <Text style={s.shineRest} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{rest}</Text>
         </View>
         <View style={s.shineNums}>
-          <ShineNum value={isRankingLoading || rankGlobal <= 0 ? '--' : `#${rankGlobal}`} label="Ranking" />
-          <ShineNum value={String(points)} label="Pontos" divider />
+          <ShineNum value={String(points)} label="Pontos" />
           <ShineNum value={String(goals)} label="Gols" divider />
         </View>
         {alert ? (

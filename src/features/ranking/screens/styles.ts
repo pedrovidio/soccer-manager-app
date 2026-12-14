@@ -44,6 +44,9 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '800',
   },
+  groupChips: {
+    paddingHorizontal: Spacing.lg,
+  },
   listContent: {
     paddingHorizontal: Spacing.lg,
     paddingBottom: 112,

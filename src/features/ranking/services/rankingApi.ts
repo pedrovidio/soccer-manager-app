@@ -15,6 +15,7 @@ export interface RankingAthlete {
 }
 
 export interface RankingResponse {
+  groupId: string;
   items: RankingAthlete[];
   total: number;
   page: number;
@@ -22,20 +23,21 @@ export interface RankingResponse {
   hasMore: boolean;
 }
 
-export interface AthleteRankingSummary {
-  rankGlobal: number;
+/** Totais da carreira do atleta, somando todas as partidas. */
+export interface CareerStats {
   points: number;
   goals: number;
 }
 
 export const rankingApi = {
-  listGlobal: (page: number, take: number) =>
+  /** Ranking de um grupo: todos os membros, com o que fizeram nas partidas encerradas do grupo. */
+  listGroup: (groupId: string, page: number, take: number) =>
     httpClient
-      .get<RankingResponse>('/api/ranking', { params: { page, take } })
+      .get<RankingResponse>(`/api/ranking/groups/${groupId}`, { params: { page, take } })
       .then((response) => response.data),
 
-  mySummary: () =>
+  careerStats: () =>
     httpClient
-      .get<AthleteRankingSummary>('/api/ranking/me')
-      .then((response) => response.data),
+      .get<CareerStats>('/api/ranking/me')
+      .then((response) => ({ points: response.data.points, goals: response.data.goals })),
 };

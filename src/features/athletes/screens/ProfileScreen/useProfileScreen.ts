@@ -27,9 +27,10 @@ export function useProfileScreen() {
   const [showSimulatedAd, setShowSimulatedAd] = useState(false);
   const [adCountdown, setAdCountdown] = useState(3);
   const { dashboard, isLoading } = useHomeDashboard(athleteId);
-  const rankingSummaryQuery = useQuery({
-    queryKey: queryKeys.rankingMe(athleteId),
-    queryFn: rankingApi.mySummary,
+  // Pontos e gols da carreira (todas as partidas). A posição no ranking agora é por grupo, na aba Ranking.
+  const careerStatsQuery = useQuery({
+    queryKey: queryKeys.careerStats(athleteId),
+    queryFn: rankingApi.careerStats,
     enabled: !!athleteId,
   });
 
@@ -194,8 +195,7 @@ export function useProfileScreen() {
   return {
     isLoading,
     profile,
-    rankingSummary: rankingSummaryQuery.data ?? { rankGlobal: 0, points: 0, goals: 0 },
-    isRankingLoading: rankingSummaryQuery.isLoading,
+    careerStats: { points: careerStatsQuery.data?.points ?? 0, goals: careerStatsQuery.data?.goals ?? 0 },
     deleteAccountState: {
       confirmationText: DELETE_CONFIRMATION_TEXT,
       isModalVisible: isDeleteModalVisible,

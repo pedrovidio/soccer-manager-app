@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -14,6 +14,9 @@ import { useFeatureAccess } from '@features/app-config/hooks/useFeatureAccess';
 import { Arena } from '@ui/tokens/theme';
 import { AthleteAvatar } from '@features/athletes/components/AthleteAvatar/AthleteAvatar';
 import { useAuthStore } from '@features/auth/useAuthStore';
+import { useFavoriteGroup } from '@features/groups/hooks/useFavoriteGroup';
+import { useGroups } from '@features/groups/hooks/useGroupQueries';
+import { ChipRow } from '@ui/primitives/ChipRow';
 import { RankingAthlete } from '../services/rankingApi';
 import { useRanking } from '../hooks/useRanking';
 import { styles } from './styles';
@@ -92,8 +95,24 @@ export default function RankingScreen() {
 }
 
 function RankingContent() {
-  const athleteId = useAuthStore((state) => state.athleteId);
-  const ranking = useRanking();
+  const athleteId = useAuthStore((state) => state.athleteId) ?? '';
+  const groupsQuery = useGroups(athleteId);
+  const { favoriteId } = useFavoriteGroup(athleteId);
+  const groups = useMemo(() => groupsQuery.data ?? [], [groupsQuery.data]);
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+
+  // Começa no grupo favorito (ou no primeiro). Se o grupo escolhido sumir da lista, volta para o padrão.
+  useEffect(() => {
+    if (groups.length === 0) { setSelectedGroupId(null); return; }
+    setSelectedGroupId((current) => {
+      if (current && groups.some((group) => group.id === current)) return current;
+      return groups.find((group) => group.id === favoriteId)?.id ?? groups[0]!.id;
+    });
+  }, [favoriteId, groups]);
+
+  const selectedGroup = groups.find((group) => group.id === selectedGroupId) ?? null;
+  const groupOptions = useMemo(() => groups.map((group) => ({ value: group.id, label: group.name })), [groups]);
+  const ranking = useRanking(selectedGroupId);
   const { data: rankingSponsor } = useSponsorQuery('RANKING_FEED');
 
   const loadMore = useCallback(() => {
@@ -137,7 +156,7 @@ function RankingContent() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.eyebrow}>Temporada geral</Text>
+          <Text style={styles.eyebrow} numberOfLines={1}>{selectedGroup ? selectedGroup.name : 'Por grupo'}</Text>
           <Text style={styles.title}>Ranking</Text>
         </View>
         <View style={styles.totalPill}>
@@ -146,12 +165,24 @@ function RankingContent() {
         </View>
       </View>
 
-      {ranking.isLoading ? (
+      {groups.length > 1 && (
+        <View style={styles.groupChips}>
+          <ChipRow options={groupOptions} selectedValue={selectedGroupId ?? ''} onSelect={(value) => setSelectedGroupId(String(value))} />
+        </View>
+      )}
+
+      {groupsQuery.isLoading || (ranking.isLoading && !!selectedGroupId) ? (
         <View style={styles.state}>
           <ActivityIndicator color={Arena.neon} />
           <Text style={styles.stateText}>Carregando ranking...</Text>
         </View>
-      ) : ranking.isError ? (
+      ) : groups.length === 0 ? (
+        <View style={styles.state}>
+          <Ionicons name="people-outline" size={30} color={Arena.textSubtle} />
+          <Text style={styles.stateTitle}>Sem grupo ainda</Text>
+          <Text style={styles.stateText}>O ranking é de cada grupo. Entre em um grupo para ver a sua posição.</Text>
+        </View>
+      ) : ranking.isError || groupsQuery.isError ? (
         <View style={styles.state}>
           <Ionicons name="alert-circle-outline" size={28} color={Arena.error} />
           <Text style={styles.stateTitle}>Nao foi possivel carregar</Text>
@@ -171,7 +202,7 @@ function RankingContent() {
             <View style={styles.state}>
               <Ionicons name="podium-outline" size={30} color={Arena.textSubtle} />
               <Text style={styles.stateTitle}>Ranking vazio</Text>
-              <Text style={styles.stateText}>Os atletas aparecem aqui quando houver dados consolidados.</Text>
+              <Text style={styles.stateText}>Os membros do grupo aparecem aqui.</Text>
             </View>
           )}
           refreshControl={(

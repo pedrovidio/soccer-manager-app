@@ -42,19 +42,11 @@ export function ProfileScreen() {
             stickerPhotoUrl={profile.stickerPhotoUrl}
             position={profile.position}
             status={profile.status}
-            rankGlobal={controller.rankingSummary.rankGlobal}
-            points={controller.rankingSummary.points}
-            goals={controller.rankingSummary.goals}
-            isRankingLoading={controller.isRankingLoading}
+            points={controller.careerStats.points}
+            goals={controller.careerStats.goals}
             onEdit={controller.goEditProfile}
           />
         )}
-        <RankingBadge
-          rankGlobal={controller.rankingSummary.rankGlobal}
-          points={controller.rankingSummary.points}
-          goals={controller.rankingSummary.goals}
-          isLoading={controller.isRankingLoading}
-        />
         <PromotionCard
           canPromote={controller.promotionInfo.canPromote}
           isCurrentlyFeatured={controller.promotionInfo.isCurrentlyFeatured}
@@ -156,37 +148,6 @@ function DeleteAccountModal({
         </View>
       </View>
     </Modal>
-  );
-}
-
-function RankingBadge({
-  rankGlobal,
-  points,
-  goals,
-  isLoading,
-}: {
-  rankGlobal: number;
-  points: number;
-  goals: number;
-  isLoading: boolean;
-}) {
-  const rankLabel = rankGlobal > 0 ? `Top #${rankGlobal}` : 'Sem ranking';
-
-  return (
-    <View style={styles.rankingCard}>
-      <View style={styles.rankingIcon}>
-        <Ionicons name="trophy" size={22} color={Arena.buttonLabelPrimary} />
-      </View>
-      <View style={styles.rankingInfo}>
-        <Text style={styles.rankingTitle}>{isLoading ? 'Atualizando...' : rankLabel}</Text>
-        <Text style={styles.rankingMeta}>
-          {points} Pontos | {goals} Gols
-        </Text>
-      </View>
-      <View style={styles.rankingGlow}>
-        <Ionicons name="stats-chart" size={18} color={Arena.neon} />
-      </View>
-    </View>
   );
 }
 

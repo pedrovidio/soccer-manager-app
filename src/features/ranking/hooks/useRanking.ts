@@ -5,11 +5,12 @@ import { rankingApi } from '../services/rankingApi';
 
 const PAGE_SIZE = 20;
 
-export function useRanking() {
+export function useRanking(groupId: string | null) {
   const query = useInfiniteQuery({
-    queryKey: queryKeys.ranking(),
+    queryKey: queryKeys.ranking(groupId ?? ''),
     initialPageParam: 1,
-    queryFn: ({ pageParam }) => rankingApi.listGlobal(pageParam, PAGE_SIZE),
+    queryFn: ({ pageParam }) => rankingApi.listGroup(groupId!, pageParam, PAGE_SIZE),
+    enabled: !!groupId,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
   });
 

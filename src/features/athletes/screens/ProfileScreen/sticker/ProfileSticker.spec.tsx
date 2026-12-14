@@ -9,10 +9,8 @@ const base: ProfileStickerProps = {
   stickerPhotoUrl: null,
   position: 'midfielder',
   status: 'Ativo',
-  rankGlobal: 7,
   points: 412,
   goals: 23,
-  isRankingLoading: false,
   onEdit: jest.fn(),
 };
 
@@ -22,7 +20,8 @@ describe('<ProfileSticker />', () => {
 
     expect(getByTestId('profile-sticker-album')).toBeTruthy();
     expect(getByText('Rafael Souza')).toBeTruthy();
-    expect(getByText('07')).toBeTruthy();
+    expect(getByText('412 pts')).toBeTruthy();
+    expect(queryByText('07')).toBeNull();
     expect(getByText('Free')).toBeTruthy();
     expect(queryByText('Premium')).toBeNull();
   });
@@ -32,7 +31,8 @@ describe('<ProfileSticker />', () => {
 
     expect(getByTestId('profile-sticker-shine')).toBeTruthy();
     expect(getByText('Premium')).toBeTruthy();
-    expect(getByText('#7')).toBeTruthy();
+    expect(getByText('412')).toBeTruthy();
+    expect(queryByText('Ranking')).toBeNull();
     expect(getByText('Souza')).toBeTruthy();
     expect(queryByText('Free')).toBeNull();
   });
