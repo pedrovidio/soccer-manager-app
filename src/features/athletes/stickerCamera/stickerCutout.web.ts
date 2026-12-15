@@ -26,7 +26,7 @@ const MODELS: Record<ModelKey, { file: string; backgroundMask: boolean }> = {
 };
 
 const OUTPUT = 720; // recorte quadrado de 720 px
-const TOP_MARGIN = 0.18; // folga acima da cabeça: cabe inteira mesmo na figurinha brilhante (mais larga que alta)
+const TOP_MARGIN = 0.1; // folga acima da cabeça, igual ao protótipo: a pessoa ocupa mais a figurinha
 const MAX_SOURCE = 1280; // lado maior da foto que vai para o modelo
 
 type Segmenter = { segment(image: HTMLCanvasElement): { confidenceMasks?: Array<{ width: number; height: number; getAsFloat32Array(): Float32Array }>; close?(): void } };

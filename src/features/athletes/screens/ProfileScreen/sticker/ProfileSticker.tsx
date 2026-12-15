@@ -1,5 +1,5 @@
 import React, { memo, useEffect } from 'react';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Platform, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, {
   Easing,
@@ -124,7 +124,7 @@ function ShineSticker({ name, overall, stickerPhotoUrl, position, status, points
   return (
     <View style={s.shineFrame}>
       <View style={s.shineInner} accessible accessibilityLabel={`Figurinha Premium de ${name}, overall ${overall}, ${status}`}>
-        <View style={s.shineGlow} />
+        {Platform.OS === 'web' ? <View style={s.shineStripes} pointerEvents="none" /> : null}
         <View style={s.shineCorner}>
           <Text style={s.shineOvr}>{overall}</Text>
           <Text style={s.shinePos}>{abbr}</Text>

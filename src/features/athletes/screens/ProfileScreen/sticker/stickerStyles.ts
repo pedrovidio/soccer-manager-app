@@ -1,6 +1,9 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet, ViewStyle } from 'react-native';
 
 /* A figurinha é um objeto "de papel": as cores são fixas e não mudam com o tema claro/escuro. */
+
+/** Gradientes CSS só existem no navegador (PWA); no app nativo fica a cor sólida. */
+const webBackground = (css: string): ViewStyle => (Platform.OS === 'web' ? ({ backgroundImage: css } as unknown as ViewStyle) : {});
 
 export const STICKER_STATUS: Record<string, { color: string }> = {
   Ativo: { color: '#1F9D55' },
@@ -43,14 +46,16 @@ export const stickerStyles = StyleSheet.create({
 
   /* ===== Brilhante ===== */
   shineFrame: { width: 236, padding: 4, borderRadius: 20, backgroundColor: '#C9962B', borderWidth: 1.5, borderColor: '#FFF3B0', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 15, shadowOffset: { width: 0, height: 12 }, elevation: 10 },
-  shineInner: { overflow: 'hidden', borderRadius: 16, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 14, backgroundColor: '#0D1C19', borderWidth: 1, borderColor: 'rgba(255,248,214,0.6)' },
-  shineGlow: { position: 'absolute', top: 10, left: 20, right: 20, height: 190, borderRadius: 110, backgroundColor: 'rgba(215,255,69,0.16)' },
+  shineInner: { overflow: 'hidden', borderRadius: 16, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 14, backgroundColor: '#0D1C19', borderWidth: 1, borderColor: 'rgba(255,248,214,0.6)',
+    ...webBackground('radial-gradient(90% 60% at 50% 30%, rgba(215,255,69,.28), transparent 70%), linear-gradient(160deg, #18302A, #06100F 70%)') },
+  shineStripes: { ...StyleSheet.absoluteFillObject, ...webBackground('repeating-linear-gradient(60deg, rgba(255,255,255,.04) 0 2px, transparent 2px 9px)') },
   shineCorner: { position: 'absolute', top: 12, left: 14, zIndex: 2, alignItems: 'center' },
   shineOvr: { fontSize: 34, fontWeight: '900', color: '#D7FF45', lineHeight: 36 },
   shinePos: { fontSize: 13, fontWeight: '900', letterSpacing: 0.8, color: '#F8FAFC', marginTop: 2 },
   shineTier: { position: 'absolute', top: 14, right: 14, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: '#E3B341' },
   shineTierText: { fontSize: 10, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase', color: '#3A2A00' },
-  shinePhoto: { height: 170, marginBottom: 6, overflow: 'hidden', borderRadius: 10 },
+  /* Sobe até a borda de cima da figurinha e corta reto embaixo, como no protótipo. */
+  shinePhoto: { height: 182, marginTop: -12, marginBottom: 6, overflow: 'hidden' },
   shineName: { alignItems: 'center' },
   shineFirst: { fontSize: 12, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase', color: 'rgba(248,250,252,0.65)' },
   shineRest: { fontSize: 22, fontWeight: '900', textTransform: 'uppercase', color: '#F8FAFC', lineHeight: 24 },
