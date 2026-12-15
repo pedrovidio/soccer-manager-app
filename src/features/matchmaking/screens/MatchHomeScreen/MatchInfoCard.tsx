@@ -48,6 +48,13 @@ function MatchInfoCardComponent({ controller }: MatchInfoCardProps) {
         </Text>
       </View>
 
+      {(data.appGoalkeepers ?? 2) < 2 && (
+        <View style={s.keeperChip}>
+          <Ionicons name="hand-left-outline" size={13} color={Arena.warning} />
+          <Text style={s.keeperChipText}>{data.appGoalkeepers === 1 ? '1 goleiro do app + 1 contratado' : '2 goleiros contratados'}</Text>
+        </View>
+      )}
+
       {canOpenLiveMatch && liveMatchAccess.hasAccess && (
         <TouchableOpacity style={s.liveMatchBtn} onPress={goToLiveMatch} activeOpacity={0.8}>
           <Ionicons name="radio-outline" size={18} color={Arena.buttonLabelPrimary} />

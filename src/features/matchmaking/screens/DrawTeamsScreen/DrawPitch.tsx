@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, LayoutChangeEvent, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { PitchSpot } from '@features/matchmaking/utils/teamDraw';
 import { DOT, s, TEAM_COLORS } from './DrawTeamsScreen.styles';
 
@@ -10,10 +11,12 @@ type DrawPitchProps = {
   spots: Map<string, PitchSpot>;
   meId: string;
   benchLabel?: string;
+  /** Times com goleiro contratado (fora do app): aparece um marcador tracejado no gol. */
+  hiredKeepers?: Array<'home' | 'away'>;
 };
 
 /** Quadra vista de cima: cada atleta é uma bolinha que corre do banco (ou do time anterior) até a nova posição. */
-function DrawPitchComponent({ players, spots, meId, benchLabel }: DrawPitchProps) {
+function DrawPitchComponent({ players, spots, meId, benchLabel, hiredKeepers = [] }: DrawPitchProps) {
   const [width, setWidth] = useState(0);
   const height = width * 0.625;
   const positions = useRef(new Map<string, Animated.ValueXY>()).current;
@@ -85,6 +88,16 @@ function DrawPitchComponent({ players, spots, meId, benchLabel }: DrawPitchProps
           </Animated.View>
         );
       })}
+
+      {sorted && width > 0 && hiredKeepers.map((side) => (
+        <View
+          key={side}
+          accessibilityLabel="Goleiro contratado"
+          style={[s.hiredKeeper, { left: ((side === 'home' ? 7 : 93) / 100) * width - DOT / 2, top: height / 2 - DOT / 2 }]}
+        >
+          <Ionicons name="hand-left" size={12} color="#FBBF24" />
+        </View>
+      ))}
 
       {!sorted && benchLabel ? (
         <View style={s.benchTag}><Text style={s.benchTagText}>{benchLabel}</Text></View>

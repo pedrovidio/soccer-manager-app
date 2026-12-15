@@ -290,12 +290,13 @@ export function useMatchHomeController() {
     const confirmed = data.presence.filter((presence) => presence.status === 'CONFIRMED').length;
     const visibleTeamComposition = data.teamComposition ?? null;
     const hasVisibleTeamComposition = !!visibleTeamComposition;
-    const minimumConfirmed = data.minimumConfirmed ?? minimumConfirmedFor(data.type);
+    const minimumConfirmed = data.minimumConfirmed ?? minimumConfirmedFor(data.type, data.appGoalkeepers);
     const phase = data.phase ?? deriveMatchPhase({
       status: data.status,
       type: data.type,
       confirmedCount: confirmed,
       isDrafted: data.isDrafted,
+      appGoalkeepers: data.appGoalkeepers,
     });
 
     return {

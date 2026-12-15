@@ -5,6 +5,7 @@ import { CourtField } from './CourtField';
 import { CreateMatchHeader } from './CreateMatchHeader';
 import { DangerZone } from './DangerZone';
 import { DateTimeFields } from './DateTimeFields';
+import { KeeperPicker } from './KeeperPicker';
 import { LocationField } from './LocationField';
 import { MatchTypeSelector } from './MatchTypeSelector';
 import { RecurringToggle } from './RecurringToggle';
@@ -55,9 +56,11 @@ export default function CreateMatchScreen() {
           reserveVacancies={form.reserveVacancies}
           typeLabel={form.selectedType?.label ?? 'partida'}
           suggestedVacancies={form.selectedType?.vacancies ?? 0}
+          hiredKeepers={2 - form.appGoalkeepers}
           onTotalChange={form.setTotalVacancies}
           onReserveChange={form.setReserveVacancies}
         />
+        <KeeperPicker value={form.appGoalkeepers} onChange={form.setAppGoalkeepers} />
         <RecurringToggle
           date={form.date}
           value={form.isRecurring}

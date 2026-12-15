@@ -58,20 +58,61 @@ function dealOnce(players: DrawPlayer[], rng: () => number): DrawResult {
   return { home: home.map((p) => p.id), away: away.map((p) => p.id) };
 }
 
+/**
+ * Goleiros que vêm pelo app (o admin escolhe 0, 1 ou 2 ao marcar a partida; os outros são contratados).
+ * Ficam no gol os de maior OVR entre os confirmados como goleiro; um goleiro a mais joga no meio.
+ */
+export function appKeeperIds(players: DrawPlayer[], appGoalkeepers = 2): Set<string> {
+  return new Set(players
+    .filter((player) => player.position === 'Goalkeeper')
+    .sort((a, b) => b.overall - a.overall || a.id.localeCompare(b.id))
+    .slice(0, appGoalkeepers)
+    .map((player) => player.id));
+}
+
+/** Posição usada no sorteio e na quadra. */
+export function drawPosition(player: Pick<DrawPlayer, 'id' | 'position'>, keepers: Set<string>): string {
+  return player.position === 'Goalkeeper' && !keepers.has(player.id) ? 'Midfielder' : player.position;
+}
+
+/** Times que jogam com goleiro contratado: os que ficaram sem goleiro do app, até o número de contratados. */
+export function hiredKeeperSides(draw: DrawResult, keepers: Set<string>, appGoalkeepers = 2): Array<'home' | 'away'> {
+  let hired = 2 - appGoalkeepers;
+  return (['home', 'away'] as const).filter((side) => {
+    if (hired <= 0 || draw[side].some((id) => keepers.has(id))) return false;
+    hired -= 1;
+    return true;
+  });
+}
+
+/** Média do time. Com goleiro contratado, conta só a linha (o contratado não tem nota). */
+export function lineAverage(ids: string[], overallById: Map<string, number>, keepers: Set<string>, appGoalkeepers = 2): number {
+  return teamAverage(appGoalkeepers === 2 ? ids : ids.filter((id) => !keepers.has(id)), overallById);
+}
+
 export function drawBalancedTeams(
   players: DrawPlayer[],
-  { rng = Math.random, tries = 400, tolerance = 0.15 }: { rng?: () => number; tries?: number; tolerance?: number } = {},
+  { rng = Math.random, tries = 400, tolerance = 0.15, appGoalkeepers = 2 }: { rng?: () => number; tries?: number; tolerance?: number; appGoalkeepers?: number } = {},
 ): DrawResult {
   if (players.length < 2) throw new Error('São precisos pelo menos dois confirmados para sortear.');
+  const keepers = appKeeperIds(players, appGoalkeepers);
+  const effective = players.map((player) => ({ ...player, position: drawPosition(player, keepers) }));
+  // Um só goleiro do app: sorteia a linha e ele vai para o time de média menor; o outro usa o contratado.
+  const single = appGoalkeepers === 1 ? effective.find((player) => keepers.has(player.id)) : undefined;
+  const pool = single ? effective.filter((player) => player.id !== single.id) : effective;
   const overallById = new Map(players.map((player) => [player.id, player.overall]));
   const options = Array.from({ length: tries }, () => {
-    const result = dealOnce(players, rng);
+    const result = dealOnce(pool, rng);
     const diff = Math.abs(teamAverage(result.home, overallById) - teamAverage(result.away, overallById));
     return { result, diff };
   });
   const best = Math.min(...options.map((option) => option.diff));
   const good = options.filter((option) => option.diff <= best + tolerance);
-  return good[Math.floor(rng() * good.length)]!.result;
+  const result = good[Math.floor(rng() * good.length)]!.result;
+  if (!single) return result;
+  return teamAverage(result.home, overallById) <= teamAverage(result.away, overallById)
+    ? { home: [single.id, ...result.home], away: result.away }
+    : { home: result.home, away: [single.id, ...result.away] };
 }
 
 /** Posição (em % da quadra) de cada atleta: banco antes do sorteio, formação depois. */

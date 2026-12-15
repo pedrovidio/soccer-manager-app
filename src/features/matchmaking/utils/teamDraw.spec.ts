@@ -1,4 +1,4 @@
-import { benchSpots, drawBalancedTeams, DrawPlayer, formationSpots, lineOf, teamAverage } from './teamDraw';
+import { appKeeperIds, benchSpots, drawBalancedTeams, DrawPlayer, drawPosition, formationSpots, hiredKeeperSides, lineOf, teamAverage } from './teamDraw';
 
 function seeded(seed: number) {
   let state = seed;
@@ -72,5 +72,39 @@ describe('pitch spots', () => {
       expect(spot.x).toBeGreaterThan(0);
       expect(spot.x).toBeLessThan(100);
     });
+  });
+});
+
+describe('goleiros contratados', () => {
+  const overall = new Map(sixteen.map((player) => [player.id, player.overall]));
+
+  it('com um goleiro do app, ele vai para o time de média menor e o outro time joga com o contratado', () => {
+    const result = drawBalancedTeams(sixteen, { rng: seeded(3), appGoalkeepers: 1 });
+    const keepers = appKeeperIds(sixteen, 1);
+    const all = [...result.home, ...result.away];
+
+    expect([...keepers]).toEqual(['g1']);
+    expect(new Set(all).size).toBe(16);
+    const keeperSide = result.home.includes('g1') ? 'home' : 'away';
+    const other = keeperSide === 'home' ? 'away' : 'home';
+    const lineOnly = (ids: string[]) => teamAverage(ids.filter((id) => id !== 'g1'), overall);
+    expect(lineOnly(result[keeperSide])).toBeLessThanOrEqual(lineOnly(result[other]));
+    expect(hiredKeeperSides(result, keepers, 1)).toEqual([other]);
+  });
+
+  it('sem goleiro do app, os goleiros confirmados jogam na linha e os dois times usam contratado', () => {
+    const keepers = appKeeperIds(sixteen, 0);
+    const result = drawBalancedTeams(sixteen, { rng: seeded(5), appGoalkeepers: 0 });
+
+    expect(keepers.size).toBe(0);
+    expect(drawPosition(sixteen[0]!, keepers)).toBe('Midfielder');
+    expect(hiredKeeperSides(result, keepers, 0)).toEqual(['home', 'away']);
+  });
+
+  it('com os dois do app, ninguém usa contratado', () => {
+    const keepers = appKeeperIds(sixteen, 2);
+    const result = drawBalancedTeams(sixteen, { rng: seeded(9) });
+
+    expect(hiredKeeperSides(result, keepers, 2)).toEqual([]);
   });
 });

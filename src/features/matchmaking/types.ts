@@ -68,6 +68,8 @@ export interface MatchDetail {
   minimumConfirmed?: number;
   totalVacancies: number;
   reserveVacancies: number;
+  /** Goleiros que vêm pelo app (0, 1 ou 2); os outros são contratados pelo grupo. */
+  appGoalkeepers?: number;
   confirmedCount: number;
   checkedInCount?: number;
   checkedInIds?: string[];

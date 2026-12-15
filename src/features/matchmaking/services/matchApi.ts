@@ -19,6 +19,8 @@ export interface CreateMatchPayload {
   longitude: number;
   totalVacancies: number;
   reserveVacancies: number;
+  /** Goleiros que vêm pelo app (0, 1 ou 2); os outros são contratados e ficam fora do sorteio. */
+  appGoalkeepers: number;
   spotRadiusKm: number;
   minOverall: number;
   minAge: number;

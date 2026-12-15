@@ -9,6 +9,8 @@ type VacancyFieldsProps = {
   reserveVacancies: string;
   typeLabel: string;
   suggestedVacancies: number;
+  /** Goleiros contratados: ficam fora da sugestão de vagas. */
+  hiredKeepers?: number;
   onTotalChange: (value: string) => void;
   onReserveChange: (value: string) => void;
 };
@@ -18,6 +20,7 @@ function VacancyFieldsComponent({
   reserveVacancies,
   typeLabel,
   suggestedVacancies,
+  hiredKeepers = 0,
   onTotalChange,
   onReserveChange,
 }: VacancyFieldsProps) {
@@ -50,7 +53,7 @@ function VacancyFieldsComponent({
       <View style={styles.hintRow}>
         <Ionicons name="information-circle-outline" size={13} color={Arena.textSubtle} />
         <Text style={styles.hintText}>
-          Sugestão para {typeLabel}: {suggestedVacancies} jogadores no máximo, incluindo reservas (editável)
+          Sugestão para {typeLabel}: {suggestedVacancies - hiredKeepers} jogadores do app no máximo, incluindo reservas{hiredKeepers === 1 ? ' (sem o goleiro contratado)' : hiredKeepers === 2 ? ' (sem os 2 goleiros contratados)' : ''} (editável)
         </Text>
       </View>
     </>

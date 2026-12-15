@@ -142,3 +142,15 @@ export const styles = StyleSheet.create({
   modalBtnTextSecondary: { color: Arena.text, fontSize: 13, fontWeight: '800' },
   modalBtnTextDanger: { color: Colors.white, fontSize: 13, fontWeight: '800' },
 });
+
+/* Goleiros do app x contratados */
+export const keeperStyles = StyleSheet.create({
+  goals: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  goal: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 14, borderWidth: 1, borderColor: Arena.line, backgroundColor: Arena.card },
+  goalApp: { borderColor: Arena.neonBorder, backgroundColor: Arena.neonSoft },
+  goalHired: { borderStyle: 'dashed' },
+  goalSmall: { fontSize: 10, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase', color: Arena.textSubtle },
+  goalValue: { fontSize: 13, fontWeight: '900', color: Arena.text },
+  goalValueHired: { color: Arena.warning },
+  note: { marginTop: 8, fontSize: 12, lineHeight: 17, color: Arena.textMuted },
+});

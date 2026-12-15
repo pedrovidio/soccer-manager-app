@@ -38,6 +38,8 @@ export function useCreateMatchScreen() {
   const [coords, setCoords] = useState<MatchCoords>({ latitude: 0, longitude: 0 });
   const [totalVacancies, setTotalVacancies] = useState('16');
   const [reserveVacancies, setReserveVacancies] = useState('2');
+  // Goleiros que vêm pelo app; os outros são contratados (não ocupam vaga nem entram no sorteio).
+  const [appGoalkeepers, setAppGoalkeepers] = useState(2);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [isRecurring, setIsRecurring] = useState(false);
@@ -64,6 +66,7 @@ export function useCreateMatchScreen() {
     setCoords({ latitude: matchData.latitude, longitude: matchData.longitude });
     setTotalVacancies(String(matchData.totalVacancies));
     setReserveVacancies(String(matchData.reserveVacancies));
+    setAppGoalkeepers(matchData.appGoalkeepers ?? 2);
     setIsRecurring(matchData.isRecurring ?? false);
     const loaded = matchData.court;
     if (loaded && !loaded.organizedByVenue) {
@@ -133,10 +136,10 @@ export function useCreateMatchScreen() {
 
   const handleTypeChange = useCallback((option: MatchTypeOption) => {
     setType(option.value);
-    setTotalVacancies(String(option.vacancies));
+    setTotalVacancies(String(option.vacancies - (2 - appGoalkeepers)));
     // A quadra parceira precisa ser do mesmo tipo do jogo.
     setCourt((current) => (current?.kind === 'PARTNER' ? null : current));
-  }, []);
+  }, [appGoalkeepers]);
 
   const handleCourtSelect = useCallback((selected: CourtOption) => {
     setCourt({ kind: 'PARTNER', courtId: selected.courtId, courtName: selected.courtName, venueName: selected.venueName, rentalPrice: selected.rentalPrice });
@@ -197,6 +200,7 @@ export function useCreateMatchScreen() {
       longitude: coords.longitude,
       totalVacancies: +totalVacancies,
       reserveVacancies: +reserveVacancies || 0,
+      appGoalkeepers,
       spotRadiusKm: 10,
       minOverall: 0,
       minAge: 16,
@@ -211,6 +215,7 @@ export function useCreateMatchScreen() {
 
     createMutation.mutate({ ...payload, ...(court && courtChoice(court)) });
   }, [
+    appGoalkeepers,
     court,
     adminId,
     coords.latitude,
@@ -244,6 +249,8 @@ export function useCreateMatchScreen() {
   }, [cancelMatchMutation, cancelMode, cancelReason]);
 
   return {
+    appGoalkeepers,
+    setAppGoalkeepers,
     canCancelMatch,
     cancelMatchMutation,
     clearCourt,

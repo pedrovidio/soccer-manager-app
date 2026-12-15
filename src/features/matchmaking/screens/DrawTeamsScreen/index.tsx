@@ -12,7 +12,7 @@ import { Arena } from '@ui/tokens/theme';
 import { matchApi } from '../../services/matchApi';
 import { deriveMatchPhase } from '../../utils/matchPhase';
 import { formatDateTime, posLabel } from '../../utils/formatters';
-import { benchSpots, drawBalancedTeams, DrawPlayer, DrawResult, formationSpots, lineOf, POSITION_ORDER, teamAverage } from '../../utils/teamDraw';
+import { appKeeperIds, benchSpots, drawBalancedTeams, DrawPlayer, drawPosition, DrawResult, formationSpots, hiredKeeperSides, lineAverage, lineOf, POSITION_ORDER } from '../../utils/teamDraw';
 import { s as base } from '../MatchHomeScreen.styles';
 import { teamNameFallback } from '../MatchHomeScreen/options';
 import { DrawPitch } from './DrawPitch';
@@ -48,7 +48,10 @@ export default function DrawTeamsScreen() {
     .map((presence) => ({ id: presence.athleteId, name: presence.name, position: presence.position, overall: presence.overall })), [data?.presence]);
   const playerIds = useMemo(() => players.map((player) => player.id), [players]);
   const overallById = useMemo(() => new Map(players.map((player) => [player.id, player.overall])), [players]);
-  const positionById = useMemo(() => new Map(players.map((player) => [player.id, player.position])), [players]);
+  // Goleiros que vêm pelo app (os outros são contratados); um goleiro a mais joga no meio.
+  const appGoalkeepers = data?.appGoalkeepers ?? 2;
+  const keepers = useMemo(() => appKeeperIds(players, appGoalkeepers), [appGoalkeepers, players]);
+  const positionById = useMemo(() => new Map(players.map((player) => [player.id, drawPosition(player, keepers)])), [keepers, players]);
 
   const saved: DrawResult | null = useMemo(() => {
     const teams = data?.teamComposition?.teams;
@@ -64,7 +67,7 @@ export default function DrawTeamsScreen() {
   const shown = draft && draftValid ? (draft.home.length ? draft : null) : saved;
   const pending = !!draft && draftValid && draft.home.length > 0;
 
-  const phase = data ? (data.phase ?? deriveMatchPhase({ status: data.status, type: data.type, confirmedCount: players.length, isDrafted: data.isDrafted })) : null;
+  const phase = data ? (data.phase ?? deriveMatchPhase({ status: data.status, type: data.type, confirmedCount: players.length, isDrafted: data.isDrafted, appGoalkeepers })) : null;
   const canDraw = isAdmin && data?.status === 'SCHEDULED' && (phase === 'CONFIRMED_WAITING_DRAW' || phase === 'TEAMS_DRAWN') && players.length >= 2;
   const teamNames = [group?.teamNames?.[0] || teamNameFallback(1), group?.teamNames?.[1] || teamNameFallback(2)];
 
@@ -75,8 +78,8 @@ export default function DrawTeamsScreen() {
 
   const draw = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setDraft(drawBalancedTeams(players));
-  }, [players]);
+    setDraft(drawBalancedTeams(players, { appGoalkeepers }));
+  }, [appGoalkeepers, players]);
 
   const saveMutation = useMutation({
     mutationFn: (result: DrawResult) => matchApi.assignTeams(matchId!, result.home, result.away),
@@ -110,10 +113,21 @@ export default function DrawTeamsScreen() {
   }
 
   const { date, time } = formatDateTime(data.date);
-  const diff = shown ? Math.abs(teamAverage(shown.home, overallById) - teamAverage(shown.away, overallById)) : 0;
+  const average = (ids: string[]) => lineAverage(ids, overallById, keepers, appGoalkeepers);
+  const diff = shown ? Math.abs(average(shown.home) - average(shown.away)) : 0;
+  const hiredSides = shown ? hiredKeeperSides(shown, keepers, appGoalkeepers) : [];
+  const hiredCount = 2 - appGoalkeepers;
+  const appKeeperSide = shown && appGoalkeepers === 1 ? (['home', 'away'] as const).find((side) => shown[side].some((id) => keepers.has(id))) : undefined;
+  const keeperWhy = appGoalkeepers === 2
+    ? 'Cada posição foi dividida entre os dois times.'
+    : appKeeperSide
+      ? `O goleiro do app foi para o ${teamNames[appKeeperSide === 'home' ? 0 : 1]}, que tinha a média menor; o ${teamNames[appKeeperSide === 'home' ? 1 : 0]} joga com o goleiro contratado. A média conta só a linha.`
+      : appGoalkeepers === 0
+        ? 'Os dois goleiros são contratados: o sorteio dividiu só os jogadores de linha.'
+        : 'Nenhum goleiro do app confirmou: o sorteio dividiu só os jogadores de linha.';
   const lineCount = (ids: string[], line: string) => ids.filter((id) => lineOf(positionById.get(id) ?? '') === line).length;
   const why = shown
-    ? `${diff < 0.05 ? 'Médias iguais.' : `Diferença de ${dec(diff)} na média.`} Cada posição foi dividida entre os dois times.`
+    ? `${diff < 0.05 ? 'Médias iguais.' : `Diferença de ${dec(diff)} na média.`} ${keeperWhy}`
     : 'O app separa por posição e equilibra pela nota (OVR) de cada um.';
 
   const teamCard = (index: 0 | 1) => {
@@ -129,6 +143,12 @@ export default function DrawTeamsScreen() {
           </View>
           <Text style={s.cardSmall}>{shown ? 'média' : '—'}</Text>
         </View>
+        {shown && hiredSides.includes(key) ? (
+          <View style={s.row}>
+            <Text style={[s.rowName, s.rowHired]} numberOfLines={1}>Contratado</Text>
+            <Text style={[s.rowMeta, s.rowHired]}>GOL · fora</Text>
+          </View>
+        ) : null}
         {shown ? ids.map((id, i) => {
           const player = byId.get(id);
           if (!player) return null;
@@ -136,11 +156,11 @@ export default function DrawTeamsScreen() {
           return (
             <View key={id} style={[s.row, i === ids.length - 1 && s.rowLast]}>
               <Text style={[s.rowName, me && s.rowMe]} numberOfLines={1}>{player.name.split(' ')[0]}{me ? ' (você)' : ''}</Text>
-              <Text style={s.rowMeta}>{posLabel(player.position)} · {player.overall}</Text>
+              <Text style={s.rowMeta}>{posLabel(positionById.get(id) ?? player.position)} · {player.overall}</Text>
             </View>
           );
         }) : <Text style={s.wait}>Esperando o sorteio</Text>}
-        {shown ? <Text style={[s.avg, { color: key === 'home' ? Arena.success : Arena.text }]}>{dec(teamAverage(shown[key], overallById))}</Text> : null}
+        {shown ? <Text style={[s.avg, { color: key === 'home' ? Arena.success : Arena.text }]}>{dec(average(shown[key]))}</Text> : null}
       </View>
     );
   };
@@ -164,10 +184,10 @@ export default function DrawTeamsScreen() {
               : `${players.length} confirmados. ${canDraw ? 'Aperte o botão e veja os times se formarem na quadra.' : ''}`}
           </Text>
           <View style={s.box}>
-            <DrawPitch players={players} spots={spots} meId={athleteId} benchLabel={`${players.length} confirmados · ${time}`} />
+            <DrawPitch players={players} spots={spots} meId={athleteId} hiredKeepers={hiredSides} benchLabel={`${players.length} confirmados${hiredCount ? ` + ${hiredCount === 1 ? '1 goleiro contratado' : '2 goleiros contratados'}` : ''} · ${time}`} />
             <View style={s.cards}>{teamCard(0)}{teamCard(1)}</View>
             <Text style={s.why}>
-              {why}{shown && goalkeepersSplit === 0 ? ' Ninguém confirmou como goleiro.' : ''}
+              {why}{shown && appGoalkeepers === 2 && goalkeepersSplit === 0 ? ' Ninguém confirmou como goleiro.' : ''}
             </Text>
 
             <View style={s.actions}>

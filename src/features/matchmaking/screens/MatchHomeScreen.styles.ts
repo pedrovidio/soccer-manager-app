@@ -24,6 +24,9 @@ export const s = StyleSheet.create({
   infoDivider: { width: 1, height: 36, backgroundColor: Arena.line },
   statusBadge: { alignSelf: 'flex-start', borderRadius: Radius.r999, paddingHorizontal: 12, paddingVertical: 4 },
   statusBadgeText: { fontSize: 12, fontWeight: '700' },
+  keeperChip: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.r999, backgroundColor: Arena.warningBg },
+  keeperChipText: { fontSize: 11, fontWeight: '800', color: Arena.warning },
+  hiredKeeperLine: { marginVertical: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: Radius.r8, borderWidth: 1, borderStyle: 'dashed', borderColor: Arena.warning, color: Arena.warning, fontSize: 12, fontWeight: '800' },
   liveMatchBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: Arena.error, borderRadius: Radius.r12, paddingVertical: 13 },
   liveMatchBtnText: { color: Arena.buttonLabelPrimary, fontSize: 14, fontWeight: '800' },
 

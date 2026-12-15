@@ -6,8 +6,10 @@ const MINIMUM_BY_TYPE: Record<MatchType | string, number> = {
   CAMPO: 22,
 };
 
-export function minimumConfirmedFor(type: MatchType | string) {
-  return MINIMUM_BY_TYPE[type] ?? 0;
+/** Goleiro contratado não está no app, então sai da conta do mínimo. */
+export function minimumConfirmedFor(type: MatchType | string, appGoalkeepers = 2) {
+  const minimum = MINIMUM_BY_TYPE[type];
+  return minimum ? minimum - (2 - appGoalkeepers) : 0;
 }
 
 export function deriveMatchPhase(input: {
@@ -15,12 +17,13 @@ export function deriveMatchPhase(input: {
   type: MatchType | string;
   confirmedCount: number;
   isDrafted?: boolean;
+  appGoalkeepers?: number;
 }): MatchPhase {
   if (input.status === 'CANCELLED') return 'CANCELLED';
   if (input.status === 'FINISHED') return 'FINISHED';
   if (input.status === 'IN_PROGRESS') return 'IN_PROGRESS';
   if (input.isDrafted) return 'TEAMS_DRAWN';
-  if (input.confirmedCount >= minimumConfirmedFor(input.type)) return 'CONFIRMED_WAITING_DRAW';
+  if (input.confirmedCount >= minimumConfirmedFor(input.type, input.appGoalkeepers)) return 'CONFIRMED_WAITING_DRAW';
   return 'WAITING_CONFIRMATION';
 }
 
