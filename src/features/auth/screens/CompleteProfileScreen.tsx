@@ -10,6 +10,7 @@ import { registerApi } from '@features/auth/services/registerApi';
 import { GENDERS } from './RegisterScreen/options';
 import { parseApiError, toIsoDate, validateBirthDate } from './RegisterScreen/registerUtils';
 import { enterApp } from '../services/socialAuth';
+import { routeAfterSignUp } from '@features/onboarding/afterSignUp';
 
 /** Primeiro acesso pelo Google: o Google não informa nascimento e gênero, que o cadastro exige. */
 export function CompleteProfileScreen() {
@@ -36,7 +37,7 @@ export function CompleteProfileScreen() {
 
       await registerApi.register({ name: name.trim(), email, birthDate: toIsoDate(birthDate), gender: gender as Gender });
       await enterApp({ athleteId: session.user.id, token: session.access_token, name: name.trim(), email }, name.trim());
-      router.replace('/');
+      await routeAfterSignUp(session.user.id, (href) => router.replace(href as any));
     } catch (error) {
       Alert.alert('Erro', parseApiError(error));
     } finally {

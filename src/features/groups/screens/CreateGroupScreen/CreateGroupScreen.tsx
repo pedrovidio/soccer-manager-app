@@ -5,6 +5,7 @@ import { GroupConfigStep } from './GroupConfigStep';
 import { InviteAthletesStep } from './InviteAthletesStep';
 import { styles } from './styles';
 import { useCreateGroupScreen } from './useCreateGroupScreen';
+import { ScreenGuide } from '@features/onboarding/ScreenGuide';
 
 export function CreateGroupScreen() {
   const controller = useCreateGroupScreen();
@@ -33,6 +34,7 @@ export function CreateGroupScreen() {
           />
         )}
       </KeyboardAvoidingView>
+      <ScreenGuide screen="create-group" step={controller.step} />
     </SafeAreaView>
   );
 }

@@ -1,5 +1,6 @@
 import MatchHomeScreen from '@features/matchmaking/screens/MatchHomeScreen';
+import { WithScreenGuide } from '@features/onboarding/ScreenGuide';
 
 export default function Page() {
-  return <MatchHomeScreen />;
+  return <WithScreenGuide screen="match-home"><MatchHomeScreen /></WithScreenGuide>;
 }

@@ -6,6 +6,7 @@ import { AthleteSearchResult } from '@features/groups/groupTypes';
 import { AthleteResultRow } from './AthleteResultRow';
 import { SelectedAthleteChip } from './SelectedAthleteChip';
 import { styles } from './styles';
+import { CoachTarget } from '@features/onboarding/CoachTarget';
 
 type Props = {
   query: string;
@@ -112,6 +113,7 @@ function InviteAthletesStepComponent({
           </Text>
           <Text style={styles.actionHint}>Voce pode convidar mais depois</Text>
         </View>
+        <CoachTarget id="cg-submit">
         <TouchableOpacity
           style={[styles.actionBtn, submitting ? styles.actionBtnDisabled : null]}
           onPress={onSubmit}
@@ -121,6 +123,7 @@ function InviteAthletesStepComponent({
             ? <ActivityIndicator color={Colors.white} size="small" />
             : <Text style={styles.actionBtnText}>{selected.length > 0 ? 'Criar e convidar' : 'Criar grupo'}</Text>}
         </TouchableOpacity>
+        </CoachTarget>
       </View>
     </View>
   );

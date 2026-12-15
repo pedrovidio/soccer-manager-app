@@ -10,6 +10,8 @@ import { useFavoriteGroup } from '../hooks/useFavoriteGroup';
 import { useGroups } from '../hooks/useGroupQueries';
 import { Arena, Colors, Radius, Spacing } from '@ui/tokens/theme';
 import { GroupResponse } from '../groupTypes';
+import { CoachTarget } from '@features/onboarding/CoachTarget';
+import { ScreenGuide } from '@features/onboarding/ScreenGuide';
 
 export default function GroupsScreen() {
   const router = useRouter();
@@ -25,9 +27,11 @@ export default function GroupsScreen() {
       {/* ── HEADER ── */}
       <View style={s.header}>
         <Text style={s.title}>Meus Grupos</Text>
-        <TouchableOpacity style={s.addBtn} onPress={() => router.push('/groups/create-group')}>
-          <Ionicons name="add" size={22} color={Arena.text} />
-        </TouchableOpacity>
+        <CoachTarget id="groups-add">
+          <TouchableOpacity style={s.addBtn} onPress={() => router.push('/groups/create-group')} accessibilityLabel="Criar grupo">
+            <Ionicons name="add" size={22} color={Arena.text} />
+          </TouchableOpacity>
+        </CoachTarget>
       </View>
 
       {/* ── CONTENT ── */}
@@ -75,7 +79,7 @@ export default function GroupsScreen() {
         />
       )}
 
-      {/* ── BOTTOM NAV ── */}
+      <ScreenGuide screen="groups" />
     </SafeAreaView>
   );
 }

@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Arena } from '@ui/tokens/theme';
 import { styles } from './styles';
+import { CoachTarget } from '@features/onboarding/CoachTarget';
 
 type Props = {
   isAdmin: boolean;
@@ -16,11 +17,13 @@ function QuickActionsComponent({ isAdmin, onInvite, onCreateMatch, onFinance, sh
   if (!isAdmin) return null;
 
   return (
+    <CoachTarget id="gh-quick">
     <View style={styles.actionsRow}>
-      <QuickAction icon="person-add-outline" label="Convidar" onPress={onInvite} />
-      <QuickAction icon="football-outline" label="Nova partida" onPress={onCreateMatch} />
-      {showFinance ? <QuickAction icon="wallet-outline" label="Financeiro" onPress={onFinance} /> : null}
+      <CoachTarget id="gh-invite"><QuickAction icon="person-add-outline" label="Convidar" onPress={onInvite} /></CoachTarget>
+      <CoachTarget id="gh-match"><QuickAction icon="football-outline" label="Nova partida" onPress={onCreateMatch} /></CoachTarget>
+      {showFinance ? <View><QuickAction icon="wallet-outline" label="Financeiro" onPress={onFinance} /></View> : null}
     </View>
+    </CoachTarget>
   );
 }
 

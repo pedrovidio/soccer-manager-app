@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ActivityIndicator, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Arena } from '@ui/tokens/theme';
 import { AttributesCard } from './AttributesCard';
@@ -9,6 +9,9 @@ import { ProfileSticker } from './sticker/ProfileSticker';
 import { styles } from './styles';
 import { useProfileScreen } from './useProfileScreen';
 import { isStickerCameraSupported } from '../../stickerCamera/stickerCutout';
+import { CoachTarget } from '@features/onboarding/CoachTarget';
+import { ScreenGuide } from '@features/onboarding/ScreenGuide';
+import { resetTips } from '@features/onboarding/onboardingStore';
 
 export function ProfileScreen() {
   const controller = useProfileScreen();
@@ -49,10 +52,12 @@ export function ProfileScreen() {
           />
         )}
         {isStickerCameraSupported() ? (
+          <CoachTarget id="profile-sticker">
           <TouchableOpacity style={styles.stickerShoot} onPress={controller.goStickerCamera} accessibilityRole="button">
             <Ionicons name="camera" size={18} color={Arena.neon} />
             <Text style={styles.stickerShootText}>{profile.stickerPhotoUrl ? 'Tirar outra foto da figurinha' : 'Tirar foto da figurinha'}</Text>
           </TouchableOpacity>
+          </CoachTarget>
         ) : null}
         <PromotionCard
           canPromote={controller.promotionInfo.canPromote}
@@ -64,6 +69,7 @@ export function ProfileScreen() {
         <AttributesCard stats={profile.stats} />
         <ProfileActions
           onGroups={controller.goGroups}
+          onShowTips={() => { resetTips(); Alert.alert('Dicas ligadas', 'As dicas vão aparecer de novo na próxima vez que você abrir cada tela.'); }}
           onLogout={controller.confirmLogout}
           onDeleteAccount={controller.openDeleteAccountModal}
         />
@@ -88,6 +94,7 @@ export function ProfileScreen() {
           <Text style={styles.adHint}>Seu perfil será destacado após o término do vídeo.</Text>
         </View>
       </Modal>
+      <ScreenGuide screen="profile" />
     </View>
   );
 }

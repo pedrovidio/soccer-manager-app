@@ -5,6 +5,7 @@ import { InviteSections } from './InviteSections';
 import { SearchBar } from './SearchBar';
 import { styles } from './styles';
 import { useInviteAthleteScreen } from './useInviteAthleteScreen';
+import { ScreenGuide } from '@features/onboarding/ScreenGuide';
 
 export function InviteAthleteScreen() {
   const controller = useInviteAthleteScreen();
@@ -30,6 +31,7 @@ export function InviteAthleteScreen() {
       />
       </>
       )}
+      {!controller.blockedMessage ? <ScreenGuide screen="invite" /> : null}
     </SafeAreaView>
   );
 }

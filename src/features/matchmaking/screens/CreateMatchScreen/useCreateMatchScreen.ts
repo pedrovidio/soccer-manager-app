@@ -24,6 +24,7 @@ function courtChoice(court: SelectedCourt): MatchCourtChoice {
     : { externalCourt: { name: court.name, pixKey: court.pixKey, rentalPrice: court.rentalPrice } };
 }
 import { CancelMode, MatchCoords, MatchType, MatchTypeOption } from './types';
+import { completeStep } from '@features/onboarding/onboardingStore';
 
 export function useCreateMatchScreen() {
   const router = useRouter();
@@ -84,6 +85,7 @@ export function useCreateMatchScreen() {
   const createMutation = useMutation({
     mutationFn: matchApi.create,
     onSuccess: () => {
+      completeStep('match');
       if (groupId) queryClient.invalidateQueries({ queryKey: queryKeys.groupHome(groupId) });
       router.back();
     },

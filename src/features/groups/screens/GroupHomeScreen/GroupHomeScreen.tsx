@@ -10,6 +10,7 @@ import { ReviewPaymentsCard } from './ReviewPaymentsCard';
 import { SummaryGrid } from './SummaryGrid';
 import { styles } from './styles';
 import { useGroupHomeScreen } from './useGroupHomeScreen';
+import { ScreenGuide } from '@features/onboarding/ScreenGuide';
 
 export function GroupHomeScreen() {
   const controller = useGroupHomeScreen();
@@ -74,6 +75,7 @@ export function GroupHomeScreen() {
       )}
 
       <GroupTopMenu groupId={controller.groupId!} active="summary" showFinance={data?.isAdmin ?? true} />
+      {data ? <ScreenGuide screen="group-home" isAdmin={data.isAdmin} /> : null}
     </SafeAreaView>
   );
 }

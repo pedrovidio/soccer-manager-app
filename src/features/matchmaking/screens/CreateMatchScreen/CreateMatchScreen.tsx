@@ -13,6 +13,8 @@ import { styles } from './styles';
 import { SubmitButton } from './SubmitButton';
 import { useCreateMatchScreen } from './useCreateMatchScreen';
 import { VacancyFields } from './VacancyFields';
+import { CoachTarget } from '@features/onboarding/CoachTarget';
+import { ScreenGuide } from '@features/onboarding/ScreenGuide';
 
 export default function CreateMatchScreen() {
   const form = useCreateMatchScreen();
@@ -60,15 +62,17 @@ export default function CreateMatchScreen() {
           onTotalChange={form.setTotalVacancies}
           onReserveChange={form.setReserveVacancies}
         />
-        <KeeperPicker value={form.appGoalkeepers} onChange={form.setAppGoalkeepers} />
-        <RecurringToggle
-          date={form.date}
-          value={form.isRecurring}
-          onToggle={() => form.setIsRecurring((value) => !value)}
-        />
+        <CoachTarget id="cm-keepers"><KeeperPicker value={form.appGoalkeepers} onChange={form.setAppGoalkeepers} /></CoachTarget>
+        <CoachTarget id="cm-recurring">
+          <RecurringToggle
+            date={form.date}
+            value={form.isRecurring}
+            onToggle={() => form.setIsRecurring((value) => !value)}
+          />
+        </CoachTarget>
 
         <View style={styles.topSpacer} />
-        <SubmitButton isEditing={form.isEditing} isPending={form.isPending} onPress={form.handleSubmit} />
+        <CoachTarget id="cm-save"><SubmitButton isEditing={form.isEditing} isPending={form.isPending} onPress={form.handleSubmit} /></CoachTarget>
 
         {form.canCancelMatch && (
           <DangerZone
@@ -91,6 +95,7 @@ export default function CreateMatchScreen() {
           onConfirm={form.confirmCancel}
         />
       )}
+      <ScreenGuide screen="create-match" editing={form.isEditing} />
     </SafeAreaView>
   );
 }

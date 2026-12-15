@@ -25,6 +25,9 @@ import { useHomeDashboard } from '../hooks/useHomeDashboard';
 import { useSponsorQuery } from '../hooks/useSponsorQuery';
 import { SponsorBanner } from '@ui/composites/SponsorBanner';
 import { styles } from '../HomeScreen.styles';
+import { CoachTarget } from '@features/onboarding/CoachTarget';
+import { FirstStepsCard } from '@features/onboarding/FirstStepsCard';
+import { ScreenGuide } from '@features/onboarding/ScreenGuide';
 
 export default function HomeScreen() {
   const [matchTab, setMatchTab] = useState<'upcoming' | 'past'>('upcoming');
@@ -84,6 +87,7 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.headerRight}>
+            <CoachTarget id="home-bell">
             <TouchableOpacity style={styles.msgBtn} onPress={() => setShowNotifications(true)}>
               <Ionicons name="notifications-outline" size={24} color={Arena.text} />
               {unreadCount > 0 && (
@@ -92,6 +96,7 @@ export default function HomeScreen() {
                 </View>
               )}
             </TouchableOpacity>
+            </CoachTarget>
           </View>
         </View>
       </View>
@@ -101,6 +106,8 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refetch} colors={[Arena.neon]} tintColor={Arena.neon} />}
       >
+        <FirstStepsCard />
+
         {favoriteGroup && (
           <TouchableOpacity
             style={styles.favoriteCard}
@@ -144,6 +151,7 @@ export default function HomeScreen() {
         />
 
         <View style={styles.section}>
+          <CoachTarget id="home-tabs">
           <SegmentedControl
             options={[
               { value: 'upcoming', label: 'Próximas' },
@@ -153,6 +161,7 @@ export default function HomeScreen() {
             onChange={setMatchTab}
             style={{ marginBottom: 12 }}
           />
+          </CoachTarget>
 
           <Text style={styles.sectionTitle}>
             {matchTab === 'upcoming' ? 'Partidas que vão sair do papel' : 'Histórias que já viraram placar'}
@@ -198,6 +207,7 @@ export default function HomeScreen() {
         respondSpotApplicationPending={respondSpotApplicationPending}
         blockMatchAccept={blockedByDebt}
       />
+      <ScreenGuide screen="home" />
     </View>
   );
 }

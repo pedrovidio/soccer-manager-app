@@ -7,6 +7,9 @@ import { AthleteAvatar } from '@features/athletes/components/AthleteAvatar/Athle
 import { queryKeys } from '@lib/queryKeys';
 import { Arena, Radius, Spacing } from '@ui/tokens/theme';
 import { inviteLinkApi } from './inviteLinkApi';
+import { useRouter } from 'expo-router';
+import { InviteTourHint } from '@features/onboarding/InviteTourHint';
+import { completeStep } from '@features/onboarding/onboardingStore';
 import { buildInviteUrl, inviteBaseUrl, inviteMessage, whatsappShareUrl } from './inviteLinkUrl';
 
 const WHATSAPP_GREEN = '#25D366';
@@ -36,6 +39,7 @@ export function useJoinRequestsCount(groupId: string) {
 
 export function InviteLinkSheet({ groupId, groupName, visible, onClose }: Props) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const athleteId = useAuthStore((s) => s.athleteId);
   const base = inviteBaseUrl();
 
@@ -66,6 +70,7 @@ export function InviteLinkSheet({ groupId, groupName, visible, onClose }: Props)
 
   const sendWhatsApp = useCallback(() => {
     if (!url) return;
+    completeStep('invite');
     Linking.openURL(whatsappShareUrl(inviteMessage(groupName, url))).catch(() =>
       Alert.alert('WhatsApp', 'Não foi possível abrir o WhatsApp neste aparelho.'),
     );
@@ -88,6 +93,8 @@ export function InviteLinkSheet({ groupId, groupName, visible, onClose }: Props)
               <View style={s.icon}><Ionicons name="link-outline" size={20} color={Arena.neon} /></View>
               <Text style={s.title}>Convidar por link</Text>
             </View>
+
+            <InviteTourHint onBackToGroup={() => { onClose(); router.back(); }} />
 
             {link.isLoading ? (
               <ActivityIndicator color={Arena.neon} style={{ marginVertical: 24 }} />

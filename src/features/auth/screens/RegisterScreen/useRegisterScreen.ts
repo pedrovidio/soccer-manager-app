@@ -12,6 +12,7 @@ import {
 } from '@features/auth/registerTypes';
 import { registerApi } from '@features/auth/services/registerApi';
 import { useAuthStore } from '@features/auth/useAuthStore';
+import { routeAfterSignUp } from '@features/onboarding/afterSignUp';
 import { INITIAL_REGISTER_FORM, TOTAL_STEPS } from './options';
 import { parseApiError, validatePersonalStep, validateProfileStep } from './registerUtils';
 
@@ -86,7 +87,7 @@ export function useRegisterScreen() {
         hasCompletedAssessment: false,
         isAuthenticated: true,
       });
-      router.replace('/');
+      await routeAfterSignUp(athlete.id, (href) => router.replace(href as any));
     } catch (error: any) {
       Alert.alert('Erro', parseApiError(error));
     } finally {

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useAuthStore } from '@features/auth/useAuthStore';
 import { AthleteSearchResult, CreateGroupFormData } from '@features/groups/groupTypes';
 import { groupApi } from '@features/groups/services/groupApi';
+import { completeStep, useOnboardingStore } from '@features/onboarding/onboardingStore';
 import { buildCreateGroupPayload, INITIAL_GROUP_FORM, parseApiError, validateGroupForm } from '@features/groups/utils/groupForm';
 
 export function useCreateGroupScreen() {
@@ -93,9 +94,13 @@ export function useCreateGroupScreen() {
       }
 
       const inviteMessage = selected.length > 0 ? ` ${selected.length} convite(s) enviado(s).` : '';
-      Alert.alert('Grupo criado!', `"${group.name}" foi criado com sucesso.${inviteMessage}`, [
-        { text: 'OK', onPress: () => router.replace('/groups' as any) },
-      ]);
+      // Primeiro acesso: o próximo passo (convidar) acontece na tela do grupo.
+      const onboarding = useOnboardingStore.getState().data.fresh;
+      if (onboarding) completeStep('group', { groupId: group.id });
+      const next = onboarding
+        ? () => router.replace({ pathname: '/groups/group-home', params: { groupId: group.id } } as any)
+        : () => router.replace('/groups' as any);
+      Alert.alert('Grupo criado!', `"${group.name}" foi criado com sucesso.${inviteMessage}`, [{ text: 'OK', onPress: next }]);
     } catch (error: any) {
       Alert.alert('Erro', parseApiError(error));
     } finally {

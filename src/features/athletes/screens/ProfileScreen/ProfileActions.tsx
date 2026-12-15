@@ -6,11 +6,12 @@ import { styles } from './styles';
 
 interface ProfileActionsProps {
   onGroups: () => void;
+  onShowTips: () => void;
   onLogout: () => void;
   onDeleteAccount: () => void;
 }
 
-function ProfileActionsComponent({ onGroups, onLogout, onDeleteAccount }: ProfileActionsProps) {
+function ProfileActionsComponent({ onGroups, onShowTips, onLogout, onDeleteAccount }: ProfileActionsProps) {
   const { theme, setTheme } = useThemeStore();
   const isLight = theme === 'light';
 
@@ -22,6 +23,14 @@ function ProfileActionsComponent({ onGroups, onLogout, onDeleteAccount }: Profil
         <Ionicons name="chevron-forward" size={16} color={Arena.textSubtle} />
       </TouchableOpacity>
       
+      <View style={styles.divider} />
+
+      <TouchableOpacity style={styles.actionRow} onPress={onShowTips}>
+        <Ionicons name="bulb-outline" size={20} color={Arena.neon} />
+        <Text style={styles.actionLabel}>Ver dicas de novo</Text>
+        <Ionicons name="chevron-forward" size={16} color={Arena.textSubtle} />
+      </TouchableOpacity>
+
       <View style={styles.divider} />
 
       <View style={styles.actionRow}>
