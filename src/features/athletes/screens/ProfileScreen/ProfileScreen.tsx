@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { ActivityIndicator, Alert, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Arena } from '@ui/tokens/theme';
@@ -59,13 +59,16 @@ export function ProfileScreen() {
           </TouchableOpacity>
           </CoachTarget>
         ) : null}
-        <PromotionCard
-          canPromote={controller.promotionInfo.canPromote}
-          isCurrentlyFeatured={controller.promotionInfo.isCurrentlyFeatured}
-          isPromoting={controller.promotionInfo.isPromoting}
-          daysUntilNextPromotion={controller.promotionInfo.daysUntilNextPromotion}
-          onPromote={controller.promoteProfile}
-        />
+        {controller.promotionInfo.show ? (
+          <PromotionCard
+            canPromote={controller.promotionInfo.canPromote}
+            isCurrentlyFeatured={controller.promotionInfo.isCurrentlyFeatured}
+            featuredUntil={controller.promotionInfo.featuredUntil}
+            isPromoting={controller.promotionInfo.isPromoting}
+            daysUntilNextPromotion={controller.promotionInfo.daysUntilNextPromotion}
+            onPromote={controller.promoteProfile}
+          />
+        ) : null}
         <AttributesCard stats={profile.stats} />
         <ProfileActions
           onGroups={controller.goGroups}
@@ -165,45 +168,46 @@ function DeleteAccountModal({
   );
 }
 
+/** Fim do destaque: 'hoje às 21:30' ou 'amanhã às 09:15'. */
+function featuredUntilLabel(until: Date, now = new Date()): string {
+  const hhmm = until.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return until.toDateString() === now.toDateString() ? `hoje às ${hhmm}` : `amanhã às ${hhmm}`;
+}
+
 function PromotionCard({
   canPromote,
   isCurrentlyFeatured,
+  featuredUntil,
   isPromoting,
   daysUntilNextPromotion,
   onPromote,
 }: {
   canPromote: boolean;
   isCurrentlyFeatured: boolean;
+  featuredUntil: Date | null;
   isPromoting: boolean;
   daysUntilNextPromotion: number;
   onPromote: () => void;
 }) {
-  useEffect(() => {
-    console.log('[PromotionCard] Render - canPromote:', canPromote, '| isCurrentlyFeatured:', isCurrentlyFeatured, '| isPromoting:', isPromoting, '| daysUntilNext:', daysUntilNextPromotion);
-  });
-
   return (
     <View style={styles.promotionCard}>
       <View style={styles.promotionHeader}>
         <Ionicons name="rocket-outline" size={20} color={Arena.neon} />
-        <Text style={styles.promotionTitle}>Destaque Semanal</Text>
+        <Text style={styles.promotionTitle}>Destaque do Mês</Text>
       </View>
       <Text style={styles.promotionDescription}>
-        Atletas em destaque aparecem primeiro nos convites dos grupos e ganham prioridade nas filas de espera de vagas.
+        Uma vez por mês, assista a um vídeo e ganhe 24h de Premium: seu perfil aparece primeiro nos convites dos grupos e ganha prioridade nas filas de espera de vagas.
       </Text>
 
       {isCurrentlyFeatured ? (
         <View style={styles.promotionStatusBadge}>
           <Ionicons name="sparkles" size={14} color={Arena.neon} style={{ marginRight: 4 }} />
-          <Text style={styles.promotionStatusText}>Destaque Ativo (Premium por 24h!)</Text>
+          <Text style={styles.promotionStatusText}>{featuredUntil ? `Destaque ativo até ${featuredUntilLabel(featuredUntil)}` : 'Destaque ativo'}</Text>
         </View>
       ) : canPromote ? (
         <TouchableOpacity
           style={[styles.promotionBtn, isPromoting && styles.promotionBtnDisabled]}
-          onPress={() => {
-            console.log('[PromotionCard] Botão pressionado! Chamando onPromote...');
-            onPromote();
-          }}
+          onPress={onPromote}
           disabled={isPromoting}
           activeOpacity={0.8}
         >
@@ -213,16 +217,12 @@ function PromotionCard({
           </Text>
         </TouchableOpacity>
       ) : (
-        <TouchableOpacity
-          style={styles.promotionLockedBadge}
-          onPress={() => console.log('[PromotionCard] Badge BLOQUEADO pressionado — canPromote=false, daysUntilNext:', daysUntilNextPromotion)}
-          activeOpacity={0.7}
-        >
+        <View style={styles.promotionLockedBadge}>
           <Ionicons name="lock-closed" size={14} color={Arena.textSubtle} style={{ marginRight: 4 }} />
           <Text style={styles.promotionLockedText}>
             Próximo destaque em {daysUntilNextPromotion} {daysUntilNextPromotion === 1 ? 'dia' : 'dias'}
           </Text>
-        </TouchableOpacity>
+        </View>
       )}
     </View>
   );

@@ -11,6 +11,7 @@ import { athleteApi } from '../../services/athleteApi';
 import { adService } from '../../services/adService';
 import { stickerVariant } from './sticker/stickerVariant';
 import { photoFormat } from '@features/athletes/utils/athletePhoto';
+import { featuredPromotionState } from './featuredPromotion';
 
 const DELETE_CONFIRMATION_TEXT = 'EXCLUIR';
 
@@ -88,26 +89,12 @@ export function useProfileScreen() {
     }
   }, [canDeleteAccount, isDeletingAccount, logout, router]);
 
-  const lastFeaturedAt = dashboard?.lastFeaturedAt ?? null;
-  const plan = dashboard?.plan ?? 'FREE';
-  const planExpiresAt = dashboard?.planExpiresAt ?? null;
-
-  const now = new Date();
-  const isCurrentlyFeatured = plan === 'PREMIUM' && !!planExpiresAt && new Date(planExpiresAt) > now;
-
-  let canPromote = plan === 'FREE';
-  let daysUntilNextPromotion = 0;
-  let nextPromotionDate: Date | null = null;
-
-  if (lastFeaturedAt) {
-    const lastDate = new Date(lastFeaturedAt);
-    nextPromotionDate = new Date(lastDate.getTime() + 7 * 24 * 60 * 60 * 1000);
-    if (now < nextPromotionDate) {
-      canPromote = false;
-      const diffMs = nextPromotionDate.getTime() - now.getTime();
-      daysUntilNextPromotion = Math.ceil(diffMs / (24 * 60 * 60 * 1000));
-    }
-  }
+  const promotion = featuredPromotionState({
+    plan: dashboard?.plan ?? 'FREE',
+    planExpiresAt: dashboard?.planExpiresAt ?? null,
+    lastFeaturedAt: dashboard?.lastFeaturedAt ?? null,
+  });
+  const { canPromote, isCurrentlyFeatured, daysUntilNextPromotion, nextPromotionDate } = promotion;
 
   const promoteProfile = useCallback(async () => {
     console.log('[ProfileScreen] promoteProfile acionado. canPromote:', canPromote, 'isPromoting:', isPromoting, 'athleteId:', athleteId);
@@ -221,6 +208,8 @@ export function useProfileScreen() {
       isCurrentlyFeatured,
       daysUntilNextPromotion,
       nextPromotionDate,
+      show: promotion.show,
+      featuredUntil: promotion.featuredUntil,
     },
   };
 }
