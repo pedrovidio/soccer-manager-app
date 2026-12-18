@@ -5,7 +5,9 @@ export async function webPushStatus(): Promise<WebPushStatus> {
   return 'unsupported';
 }
 
-export async function enableWebPush(): Promise<WebPushStatus> {
+export type EnableWebPushResult = WebPushStatus | 'dismissed';
+
+export async function enableWebPush(): Promise<EnableWebPushResult> {
   return 'unsupported';
 }
 
