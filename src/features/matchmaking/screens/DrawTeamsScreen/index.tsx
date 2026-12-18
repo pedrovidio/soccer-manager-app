@@ -121,9 +121,9 @@ export default function DrawTeamsScreen() {
   const keeperWhy = appGoalkeepers === 2
     ? 'Cada posição foi dividida entre os dois times.'
     : appKeeperSide
-      ? `O goleiro do app foi para o ${teamNames[appKeeperSide === 'home' ? 0 : 1]}, que tinha a média menor; o ${teamNames[appKeeperSide === 'home' ? 1 : 0]} joga com o goleiro contratado. A média conta só a linha.`
+      ? `O goleiro do app foi para o ${teamNames[appKeeperSide === 'home' ? 0 : 1]}, que tinha a média menor; o ${teamNames[appKeeperSide === 'home' ? 1 : 0]} joga com o goleiro de aluguel. A média conta só a linha.`
       : appGoalkeepers === 0
-        ? 'Os dois goleiros são contratados: o sorteio dividiu só os jogadores de linha.'
+        ? 'Os dois goleiros são de aluguel: o sorteio dividiu só os jogadores de linha.'
         : 'Nenhum goleiro do app confirmou: o sorteio dividiu só os jogadores de linha.';
   const lineCount = (ids: string[], line: string) => ids.filter((id) => lineOf(positionById.get(id) ?? '') === line).length;
   const why = shown
@@ -184,7 +184,7 @@ export default function DrawTeamsScreen() {
               : `${players.length} confirmados. ${canDraw ? 'Aperte o botão e veja os times se formarem na quadra.' : ''}`}
           </Text>
           <View style={s.box}>
-            <DrawPitch players={players} spots={spots} meId={athleteId} hiredKeepers={hiredSides} benchLabel={`${players.length} confirmados${hiredCount ? ` + ${hiredCount === 1 ? '1 goleiro contratado' : '2 goleiros contratados'}` : ''} · ${time}`} />
+            <DrawPitch players={players} spots={spots} meId={athleteId} hiredKeepers={hiredSides} benchLabel={`${players.length} confirmados${hiredCount ? ` + ${hiredCount === 1 ? '1 goleiro de aluguel' : '2 goleiros de aluguel'}` : ''} · ${time}`} />
             <View style={s.cards}>{teamCard(0)}{teamCard(1)}</View>
             <Text style={s.why}>
               {why}{shown && appGoalkeepers === 2 && goalkeepersSplit === 0 ? ' Ninguém confirmou como goleiro.' : ''}

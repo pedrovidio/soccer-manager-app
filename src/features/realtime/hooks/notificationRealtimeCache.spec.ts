@@ -31,6 +31,8 @@ describe('applyNotificationRealtimeEvent', () => {
       title: 'Partida',
       body: 'Voce recebeu um convite',
       reference_id: 'invite-1',
+      kind: null,
+      link: { screen: 'match', matchId: 'm1', groupId: 'g1', admin: false },
       is_read: false,
       created_at: '2026-06-08T11:00:00.000Z',
     }));
@@ -42,6 +44,8 @@ describe('applyNotificationRealtimeEvent', () => {
         title: 'Partida',
         body: 'Voce recebeu um convite',
         referenceId: 'invite-1',
+        kind: null,
+        link: { screen: 'match', matchId: 'm1', groupId: 'g1', admin: false },
         read: false,
         createdAt: '2026-06-08T11:00:00.000Z',
         avatarInitials: 'PA',

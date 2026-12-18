@@ -53,7 +53,7 @@ function VacancyFieldsComponent({
       <View style={styles.hintRow}>
         <Ionicons name="information-circle-outline" size={13} color={Arena.textSubtle} />
         <Text style={styles.hintText}>
-          Sugestão para {typeLabel}: {suggestedVacancies - hiredKeepers} jogadores do app no máximo, incluindo reservas{hiredKeepers === 1 ? ' (sem o goleiro contratado)' : hiredKeepers === 2 ? ' (sem os 2 goleiros contratados)' : ''} (editável)
+          Sugestão para {typeLabel}: {suggestedVacancies - hiredKeepers} jogadores do app no máximo, incluindo reservas{hiredKeepers === 1 ? ' (sem o goleiro de aluguel)' : hiredKeepers === 2 ? ' (sem os 2 goleiros de aluguel)' : ''} (editável)
         </Text>
       </View>
     </>

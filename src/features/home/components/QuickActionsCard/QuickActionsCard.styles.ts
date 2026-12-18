@@ -62,36 +62,4 @@ export const styles = StyleSheet.create({
     color: Arena.textMuted,
     lineHeight: 16,
   },
-  actions: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-    marginTop: 7,
-    flexWrap: 'wrap',
-  },
-  actionBtn: {
-    minHeight: 30,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: Radius.r999,
-    borderWidth: 1,
-  },
-  acceptBtn: {
-    backgroundColor: Colors.successLight,
-    borderColor: Colors.success,
-  },
-  declineBtn: {
-    backgroundColor: Colors.errorLight,
-    borderColor: Colors.error,
-  },
-  blockedBtn: {
-    backgroundColor: Colors.n100,
-    borderColor: Colors.n300,
-  },
-  actionText: {
-    fontSize: 12,
-    fontWeight: '800',
-  },
 });

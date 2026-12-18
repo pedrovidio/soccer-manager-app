@@ -3,13 +3,12 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { BackButton } from '@ui/composites/BackButton';
 import { Arena } from '@ui/tokens/theme';
-import { InviteLinkSheet, useJoinRequestsCount } from '@features/groups/inviteLink/InviteLinkSheet';
+import { InviteLinkSheet } from '@features/groups/inviteLink/InviteLinkSheet';
 import { styles } from './styles';
 import { CoachTarget } from '@features/onboarding/CoachTarget';
 
 function InviteHeaderComponent({ groupId, groupName, hideShare = false }: { groupId?: string; groupName?: string; hideShare?: boolean }) {
   const [open, setOpen] = useState(false);
-  const pending = useJoinRequestsCount(groupId ?? '');
 
   return (
     <View style={styles.header}>
@@ -28,7 +27,6 @@ function InviteHeaderComponent({ groupId, groupName, hideShare = false }: { grou
             accessibilityLabel="Convidar por link (WhatsApp)"
           >
             <Ionicons name="share-social-outline" size={20} color={Arena.text} />
-            {pending > 0 ? <View style={styles.linkDot}><Text style={styles.linkDotText}>{pending}</Text></View> : null}
           </TouchableOpacity>
           </CoachTarget>
           <InviteLinkSheet groupId={groupId} groupName={groupName ?? 'grupo'} visible={open} onClose={() => setOpen(false)} />

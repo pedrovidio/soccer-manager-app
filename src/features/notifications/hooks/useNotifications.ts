@@ -7,8 +7,9 @@ import { matchApi } from '@features/matchmaking/services/matchApi';
 import { groupApi } from '@features/groups/services/groupApi';
 import { queryKeys } from '@lib/queryKeys';
 import { Notification } from '../types';
+import { updateNotificationsMeta } from './useNotificationsInbox';
 
-export function useNotificationActions(athleteId: string, notifications: Notification[], onOpenMatch?: () => void) {
+export function useNotificationActions(athleteId: string, onOpenMatch?: () => void) {
   const qc = useQueryClient();
   const key = queryKeys.notifications(athleteId);
 
@@ -28,7 +29,10 @@ export function useNotificationActions(athleteId: string, notifications: Notific
 
   const markAllAsRead = useMutation({
     mutationFn: () => athleteApi.markAllNotificationsRead(athleteId),
-    onMutate: () => setLocal((prev) => prev.map((n) => ({ ...n, read: true }))),
+    onMutate: () => {
+      setLocal((prev) => prev.map((n) => ({ ...n, read: true })));
+      updateNotificationsMeta(qc, athleteId, { unreadNotLoaded: 0 });
+    },
     onError: invalidate,
   });
 
@@ -40,7 +44,10 @@ export function useNotificationActions(athleteId: string, notifications: Notific
 
   const deleteAll = useMutation({
     mutationFn: () => athleteApi.deleteAllNotifications(athleteId),
-    onMutate: () => setLocal(() => []),
+    onMutate: () => {
+      setLocal(() => []);
+      updateNotificationsMeta(qc, athleteId, { unreadNotLoaded: 0, hasMore: false, nextPage: 2 });
+    },
     onError: invalidate,
   });
 
@@ -105,10 +112,7 @@ export function useNotificationActions(athleteId: string, notifications: Notific
     onError: invalidate,
   });
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
-
   return {
-    unreadCount,
     markAsRead: useCallback((id: string) => markAsRead.mutate(id), [markAsRead]),
     markAllAsRead: useCallback(() => markAllAsRead.mutate(), [markAllAsRead]),
     deleteOne: useCallback((id: string) => deleteOne.mutate(id), [deleteOne]),

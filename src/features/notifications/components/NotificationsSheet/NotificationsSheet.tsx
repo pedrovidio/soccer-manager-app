@@ -1,13 +1,17 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Modal, StatusBar, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Colors } from '@ui/tokens/theme';
+import { Notification } from '@features/notifications/types';
 import { EmptyNotifications } from './EmptyNotifications';
 import { MarkAllReadButton } from './MarkAllReadButton';
 import { NotificationsHeader } from './NotificationsHeader';
 import { NotificationsList } from './NotificationsList';
+import { notificationHref } from './notificationUtils';
 import { styles } from './styles';
 import { NotificationsSheetProps } from './types';
+import { WebPushBanner } from './WebPushBanner';
 
 export function NotificationsSheet({
   visible,
@@ -17,14 +21,21 @@ export function NotificationsSheet({
   onMarkAllRead,
   onDelete,
   onDeleteAll,
-  onRespondInvite,
-  respondInvitePending,
-  onRespondSpotApplication,
-  respondSpotApplicationPending,
-  blockMatchAccept,
+  hasMore,
+  loadingMore,
+  onLoadMore,
+  ...responders
 }: NotificationsSheetProps) {
+  const router = useRouter();
   const hasNotifications = notifications.length > 0;
   const hasUnread = useMemo(() => notifications.some((notification) => !notification.read), [notifications]);
+
+  const openNotification = useCallback((item: Notification) => {
+    const href = notificationHref(item.link);
+    if (!href) return;
+    onClose();
+    router.push(href as any);
+  }, [onClose, router]);
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
@@ -36,6 +47,8 @@ export function NotificationsSheet({
           onDeleteAll={onDeleteAll}
         />
 
+        <WebPushBanner visible={visible} />
+
         {hasNotifications && <Text style={styles.hint}>← Deslize para remover</Text>}
 
         {hasNotifications ? (
@@ -43,11 +56,11 @@ export function NotificationsSheet({
             notifications={notifications}
             onDelete={onDelete}
             onMarkRead={onMarkRead}
-            onRespondInvite={onRespondInvite}
-            respondInvitePending={respondInvitePending}
-            onRespondSpotApplication={onRespondSpotApplication}
-            respondSpotApplicationPending={respondSpotApplicationPending}
-            blockMatchAccept={blockMatchAccept}
+            onOpen={openNotification}
+            hasMore={hasMore}
+            loadingMore={loadingMore}
+            onLoadMore={onLoadMore}
+            {...responders}
           />
         ) : (
           <EmptyNotifications />

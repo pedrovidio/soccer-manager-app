@@ -19,6 +19,7 @@ import { useFavoriteGroup } from '@features/groups/hooks/useFavoriteGroup';
 import { useFavoriteGroupDetails } from '@features/groups/hooks/useGroupQueries';
 import { NotificationsSheet } from '@features/notifications/components/NotificationsSheet';
 import { useNotificationActions } from '@features/notifications/hooks/useNotifications';
+import { useNotificationsInbox } from '@features/notifications/hooks/useNotificationsInbox';
 import { QuickActionsCard } from '../components/QuickActionsCard';
 import { MatchCard } from '../components/MatchCard';
 import { useHomeDashboard } from '../hooks/useHomeDashboard';
@@ -36,13 +37,13 @@ export default function HomeScreen() {
   const router = useRouter();
   const athleteId = useAuthStore((state) => state.athleteId) ?? '';
 
-  const { dashboard, notifications, confirmedMatches, isLoading, isError, refetch } =
+  const { dashboard, confirmedMatches, isLoading, isError, refetch } =
     useHomeDashboard(athleteId);
+  const { notifications, unreadCount, hasMore, loadMore, loadingMore } = useNotificationsInbox(athleteId);
   const { data: sponsor } = useSponsorQuery('HOME_FOOTER');
   useAthleteLocationSync(athleteId, !!athleteId);
 
   const {
-    unreadCount,
     markAsRead,
     markAllAsRead,
     deleteOne,
@@ -51,7 +52,7 @@ export default function HomeScreen() {
     respondInvitePending,
     respondSpotApplication,
     respondSpotApplicationPending,
-  } = useNotificationActions(athleteId, notifications, () => setShowNotifications(false));
+  } = useNotificationActions(athleteId, () => setShowNotifications(false));
 
   const { favoriteId, clear: clearFavoriteGroup } = useFavoriteGroup(athleteId);
   const { data: favoriteGroup } = useFavoriteGroupDetails(favoriteId, athleteId, clearFavoriteGroup);
@@ -206,6 +207,9 @@ export default function HomeScreen() {
         onRespondSpotApplication={respondSpotApplication}
         respondSpotApplicationPending={respondSpotApplicationPending}
         blockMatchAccept={blockedByDebt}
+        hasMore={hasMore}
+        loadingMore={loadingMore}
+        onLoadMore={loadMore}
       />
       <ScreenGuide screen="home" />
     </View>

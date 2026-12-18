@@ -1,17 +1,15 @@
 import { Notification } from '@features/notifications/types';
+import { NotificationResponders } from './NotificationItemActions';
 
-export type NotificationActionProps = {
+export type NotificationActionProps = NotificationResponders & {
   item: Notification;
   onDelete: (id: string) => void;
   onMarkRead: (id: string) => void;
-  onRespondInvite: (notificationId: string, inviteId: string, accept: boolean) => void;
-  respondInvitePending: boolean;
-  onRespondSpotApplication?: (applicationId: string, accept: boolean) => void;
-  respondSpotApplicationPending?: boolean;
-  blockMatchAccept?: boolean;
+  /** Toque na mensagem: leva para a tela do `link`, se houver. */
+  onOpen?: (item: Notification) => void;
 };
 
-export type NotificationsSheetProps = {
+export type NotificationsSheetProps = NotificationResponders & {
   visible: boolean;
   notifications: Notification[];
   onClose: () => void;
@@ -19,9 +17,7 @@ export type NotificationsSheetProps = {
   onMarkAllRead: () => void;
   onDelete: (id: string) => void;
   onDeleteAll: () => void;
-  onRespondInvite: (notificationId: string, inviteId: string, accept: boolean) => void;
-  respondInvitePending: boolean;
-  onRespondSpotApplication?: (applicationId: string, accept: boolean) => void;
-  respondSpotApplicationPending?: boolean;
-  blockMatchAccept?: boolean;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
 };

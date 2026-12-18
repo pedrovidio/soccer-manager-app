@@ -1,7 +1,7 @@
 import '@lib/installErrorLogging';
 import '@lib/installWebAlert';
 import React, { useEffect } from 'react';
-import { Slot, type ErrorBoundaryProps } from 'expo-router';
+import { Slot, router, type ErrorBoundaryProps } from 'expo-router';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -13,6 +13,7 @@ import { useRealtimeSubscriptions } from '@features/realtime/hooks';
 import { ErrorScreen } from '@ui/composites/ErrorScreen';
 import { registerForPushNotificationsAsync } from '@features/notifications/services/pushNotifications';
 import { athleteApi } from '@features/athletes/services/athleteApi';
+import { notificationHref } from '@features/notifications/components/NotificationsSheet/notificationUtils';
 
 
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
@@ -63,6 +64,17 @@ function AppContent() {
   const theme = useThemeStore((state) => state.theme);
 
   useRealtimeSubscriptions(athleteId, isAuthenticated && isHydrated);
+
+  // Toque no push: abre a tela do link da notificação (partida, grupo, financeiro).
+  useEffect(() => {
+    if (!isAuthenticated || Constants.appOwnership === 'expo') return;
+    const Notifications = require('expo-notifications');
+    const subscription = Notifications.addNotificationResponseReceivedListener((response: any) => {
+      const href = notificationHref(response?.notification?.request?.content?.data?.link);
+      if (href) router.push(href as any);
+    });
+    return () => subscription.remove();
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (isAuthenticated && isHydrated && athleteId) {

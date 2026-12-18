@@ -41,7 +41,7 @@ function TeamsSectionComponent({ controller }: TeamsSectionProps) {
               <Text style={[s.teamTitle, isMyTeam && s.myTeamTitle]}>
                 {team.name ?? teamNameFallback(team.teamNumber)} - OVR {team.averageOverall}{isMyTeam ? ' - seu time' : ''}
               </Text>
-              {hiredKeeper && <Text style={s.hiredKeeperLine}>Goleiro contratado (fora do app)</Text>}
+              {hiredKeeper && <Text style={s.hiredKeeperLine}>Goleiro de aluguel (fora do app)</Text>}
               <FlatList
                 data={team.athletes}
                 keyExtractor={(athlete) => athlete.id}

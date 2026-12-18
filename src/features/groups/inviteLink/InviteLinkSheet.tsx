@@ -3,8 +3,6 @@ import { ActivityIndicator, Alert, Linking, Modal, Pressable, ScrollView, StyleS
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@features/auth/useAuthStore';
-import { AthleteAvatar } from '@features/athletes/components/AthleteAvatar/AthleteAvatar';
-import { queryKeys } from '@lib/queryKeys';
 import { Arena, Radius, Spacing } from '@ui/tokens/theme';
 import { inviteLinkApi } from './inviteLinkApi';
 import { useRouter } from 'expo-router';
@@ -23,20 +21,9 @@ type Props = {
 
 const keys = {
   link: (groupId: string) => ['invite-link', groupId] as const,
-  requests: (groupId: string) => ['join-requests', groupId] as const,
 };
 
-/** Hook para o ícone do header mostrar quantos pedidos esperam aprovação. */
-export function useJoinRequestsCount(groupId: string) {
-  const { data } = useQuery({
-    queryKey: keys.requests(groupId),
-    queryFn: () => inviteLinkApi.listRequests(groupId),
-    enabled: !!groupId,
-    staleTime: 30_000,
-  });
-  return data?.length ?? 0;
-}
-
+/** Pedidos para entrar (quando o link exige aprovação) são respondidos pela mensagem do sininho. */
 export function InviteLinkSheet({ groupId, groupName, visible, onClose }: Props) {
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -44,7 +31,6 @@ export function InviteLinkSheet({ groupId, groupName, visible, onClose }: Props)
   const base = inviteBaseUrl();
 
   const link = useQuery({ queryKey: keys.link(groupId), queryFn: () => inviteLinkApi.get(groupId), enabled: visible && !!groupId });
-  const requests = useQuery({ queryKey: keys.requests(groupId), queryFn: () => inviteLinkApi.listRequests(groupId), enabled: visible && !!groupId });
 
   const onError = (error: any) => Alert.alert('Erro', error?.response?.data?.error || 'Não foi possível concluir. Tente de novo.');
   const approval = useMutation({
@@ -55,14 +41,6 @@ export function InviteLinkSheet({ groupId, groupName, visible, onClose }: Props)
   const regenerate = useMutation({
     mutationFn: () => inviteLinkApi.regenerate(groupId),
     onSuccess: (data) => queryClient.setQueryData(keys.link(groupId), data),
-    onError,
-  });
-  const respond = useMutation({
-    mutationFn: ({ id, approve }: { id: string; approve: boolean }) => inviteLinkApi.respond(groupId, id, approve),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: keys.requests(groupId) });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.groupHome(groupId) });
-    },
     onError,
   });
 
@@ -132,28 +110,6 @@ export function InviteLinkSheet({ groupId, groupName, visible, onClose }: Props)
                 </TouchableOpacity>
               </>
             )}
-
-            {requests.data && requests.data.length > 0 ? (
-              <View style={s.requests}>
-                <Text style={s.eyebrow}>Pedidos para entrar ({requests.data.length})</Text>
-                {requests.data.map((r) => (
-                  <View key={r.id} style={s.reqRow}>
-                    <AthleteAvatar size="md" name={r.athleteName} photoUrl={r.photoUrl} stickerPhotoUrl={r.stickerPhotoUrl} overall={r.overall} />
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={s.reqName} numberOfLines={1}>{r.athleteName}</Text>
-                      <Text style={s.reqSub}>Chegou pelo link</Text>
-                    </View>
-                    <TouchableOpacity style={s.approve} onPress={() => respond.mutate({ id: r.id, approve: true })} disabled={respond.isPending} accessibilityLabel={`Aprovar ${r.athleteName}`}>
-                      <Ionicons name="checkmark" size={14} color={Arena.buttonLabelPrimary} />
-                      <Text style={s.approveText}>Aprovar</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={s.reject} onPress={() => respond.mutate({ id: r.id, approve: false })} disabled={respond.isPending} accessibilityLabel={`Recusar ${r.athleteName}`}>
-                      <Ionicons name="close" size={14} color={Arena.text} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-            ) : null}
           </ScrollView>
         </Pressable>
       </Pressable>
@@ -181,12 +137,4 @@ const s = StyleSheet.create({
   disabled: { opacity: 0.5 },
   renew: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 4 },
   renewText: { fontSize: 12, fontWeight: '800', color: Arena.textSubtle },
-  requests: { borderTopWidth: 1, borderTopColor: Arena.line, paddingTop: 12, gap: 10 },
-  eyebrow: { fontSize: 11, fontWeight: '900', letterSpacing: 1.2, textTransform: 'uppercase', color: Arena.textMuted },
-  reqRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  reqName: { fontSize: 14, fontWeight: '800', color: Arena.text },
-  reqSub: { fontSize: 11, color: Arena.textMuted },
-  approve: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.r999, backgroundColor: Arena.neon },
-  approveText: { fontSize: 12, fontWeight: '900', color: Arena.buttonLabelPrimary },
-  reject: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: Arena.cardSoft, borderWidth: 1, borderColor: Arena.line },
 });

@@ -2,7 +2,7 @@ import { httpClient } from '@lib/httpClient';
 import { uploadImageToSupabaseStorage } from '@lib/supabase';
 import { appLogger } from '@lib/logger';
 import { AthleteDashboard, AthleteFinanceReport, Invite } from '../athleteTypes';
-import { Notification } from '@features/notifications/types';
+import { Notification, NotificationsPage } from '@features/notifications/types';
 import { AssessmentPayload, AvailabilitySlot } from '@features/auth/registerTypes';
 
 export type AssessmentData = AssessmentPayload;
@@ -22,6 +22,16 @@ function buildPhotoFormData(uri: string) {
 interface NotificationsResponse {
   notifications: Notification[];
   unreadCount: number;
+  pagination?: { page: number; pageSize: number; total: number; hasMore: boolean };
+}
+
+function toNotificationsPage(response: NotificationsResponse): NotificationsPage {
+  return {
+    notifications: normalizeNotifications(response.notifications),
+    unreadCount: response.unreadCount ?? 0,
+    hasMore: response.pagination?.hasMore ?? false,
+    page: response.pagination?.page ?? 1,
+  };
 }
 
 export interface AthleteHomeResponse {
@@ -42,7 +52,7 @@ export const athleteApi = {
   home: (athleteId: string) =>
     httpClient.get<AthleteHomeResponse>(`/athletes/${athleteId}/home`).then((r) => ({
       dashboard: r.data.dashboard,
-      notifications: normalizeNotifications(r.data.notifications.notifications),
+      notificationsPage: toNotificationsPage(r.data.notifications),
       invites: r.data.invites,
     })),
 
@@ -69,6 +79,11 @@ export const athleteApi = {
     httpClient
       .get<NotificationsResponse>(`/athletes/${athleteId}/notifications`)
       .then((r) => normalizeNotifications(r.data.notifications)),
+
+  notificationsPage: (athleteId: string, page: number) =>
+    httpClient
+      .get<NotificationsResponse>(`/athletes/${athleteId}/notifications`, { params: { page } })
+      .then((r) => toNotificationsPage(r.data)),
 
   invites: (athleteId: string) =>
     httpClient.get<Invite[]>(`/athletes/${athleteId}/invites`).then((r) => r.data),

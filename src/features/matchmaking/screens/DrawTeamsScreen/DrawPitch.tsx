@@ -92,7 +92,7 @@ function DrawPitchComponent({ players, spots, meId, benchLabel, hiredKeepers = [
       {sorted && width > 0 && hiredKeepers.map((side) => (
         <View
           key={side}
-          accessibilityLabel="Goleiro contratado"
+          accessibilityLabel="Goleiro de aluguel"
           style={[s.hiredKeeper, { left: ((side === 'home' ? 7 : 93) / 100) * width - DOT / 2, top: height / 2 - DOT / 2 }]}
         >
           <Ionicons name="hand-left" size={12} color="#FBBF24" />

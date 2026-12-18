@@ -67,7 +67,7 @@ export function tourMarkFor(screen: GuideScreen, data: OnboardingData, ctx: Guid
     if (screen === 'invite') return tap({ key: 'inv-back', target: 'inv-back', title: 'Convite enviado', text: 'Volte ao grupo para marcar a partida.' });
     if (screen === 'group-home') return tap({ key: 'gh-match', target: 'gh-match', title: 'Último passo: o jogo', text: 'Toque em Nova partida.' });
     if (screen === 'create-match' && !ctx.editing) {
-      return ack({ key: 'cm-keepers', target: 'cm-keepers', title: 'Goleiro contratado?', text: 'Se o goleiro vem de fora do app, marque em "Goleiros do app". Ele não ocupa vaga nem entra no sorteio.' })
+      return ack({ key: 'cm-keepers', target: 'cm-keepers', title: 'Goleiro de aluguel?', text: 'Se o goleiro é de aluguel (vem de fora do app), marque em "Vai ter goleiro de aluguel?". Ele não ocupa vaga nem entra no sorteio.' })
         ?? ack({ key: 'cm-recurring', target: 'cm-recurring', title: 'Jogo toda semana?', text: 'Com o jogo fixo, a próxima partida é marcada sozinha quando esta termina.' })
         ?? tap({ key: 'cm-save', target: 'cm-save', title: 'Marque a partida', text: 'Todo mundo do grupo recebe a convocação e confirma presença pelo app.' });
     }
@@ -122,7 +122,7 @@ export const TIPS: Record<GuideScreen, Tip[]> = {
     { target: null, title: 'Novo grupo', text: 'Só o nome é obrigatório. Cobranças e PIX dá para ajustar depois.' },
   ],
   'create-match': [
-    { target: 'cm-keepers', title: 'Goleiro contratado?', text: 'Se o goleiro vem de fora do app, marque em "Goleiros do app". Ele não ocupa vaga nem entra no sorteio.' },
+    { target: 'cm-keepers', title: 'Goleiro de aluguel?', text: 'Se o goleiro é de aluguel (vem de fora do app), marque em "Vai ter goleiro de aluguel?". Ele não ocupa vaga nem entra no sorteio.' },
     { target: 'cm-recurring', title: 'Jogo fixo', text: 'A próxima partida é marcada sozinha quando esta termina.' },
   ],
   'match-home': [

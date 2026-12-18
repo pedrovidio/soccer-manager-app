@@ -51,7 +51,7 @@ function MatchInfoCardComponent({ controller }: MatchInfoCardProps) {
       {(data.appGoalkeepers ?? 2) < 2 && (
         <View style={s.keeperChip}>
           <Ionicons name="hand-left-outline" size={13} color={Arena.warning} />
-          <Text style={s.keeperChipText}>{data.appGoalkeepers === 1 ? '1 goleiro do app + 1 contratado' : '2 goleiros contratados'}</Text>
+          <Text style={s.keeperChipText}>{data.appGoalkeepers === 1 ? '1 goleiro do app + 1 de aluguel' : '2 goleiros de aluguel'}</Text>
         </View>
       )}
 

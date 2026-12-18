@@ -19,16 +19,6 @@ export interface InvitePreview {
 
 export type JoinOutcome = 'JOINED' | 'PENDING' | 'ALREADY_MEMBER';
 
-export interface JoinRequestItem {
-  id: string;
-  athleteId: string;
-  athleteName: string;
-  position: string;
-  overall: number;
-  photoUrl: string | null;
-  stickerPhotoUrl: string | null;
-  createdAt: string;
-}
 
 export const inviteLinkApi = {
   get: (groupId: string) =>
@@ -37,10 +27,9 @@ export const inviteLinkApi = {
     httpClient.post<InviteLink>(`/groups/${groupId}/invite-link/regenerate`).then((r) => r.data),
   setApproval: (groupId: string, requiresApproval: boolean) =>
     httpClient.patch<InviteLink>(`/groups/${groupId}/invite-link`, { requiresApproval }).then((r) => r.data),
-  listRequests: (groupId: string) =>
-    httpClient.get<JoinRequestItem[]>(`/groups/${groupId}/join-requests`).then((r) => r.data),
-  respond: (groupId: string, requestId: string, approve: boolean) =>
-    httpClient.patch(`/groups/${groupId}/join-requests/${requestId}`, { approve }).then((r) => r.data),
+  /** Pela mensagem do sininho, que só guarda o id do pedido. */
+  respondById: (requestId: string, approve: boolean) =>
+    httpClient.patch<{ status: 'APPROVED' | 'REJECTED' }>(`/join-requests/${requestId}`, { approve }).then((r) => r.data),
   preview: (code: string, ref?: string) =>
     httpClient.get<InvitePreview>(`/invite-links/${encodeURIComponent(code)}`, { params: ref ? { ref } : undefined }).then((r) => r.data),
   join: (code: string) =>

@@ -4,11 +4,10 @@ import { athleteApi } from '@features/athletes/services/athleteApi';
 import { useAuthStore } from '@features/auth/useAuthStore';
 import { queryKeys } from '@lib/queryKeys';
 import { AthleteDashboard, ConfirmedMatch, Invite } from '@features/athletes/athleteTypes';
-import { Notification } from '@features/notifications/types';
+import { seedNotificationsInbox } from '@features/notifications/hooks/useNotificationsInbox';
 
 interface HomeDashboardResult {
   dashboard: AthleteDashboard | undefined;
-  notifications: Notification[];
   invites: Invite[];
   confirmedMatches: ConfirmedMatch[];
   isLoading: boolean;
@@ -31,7 +30,7 @@ export function useHomeDashboard(athleteId: string): HomeDashboardResult {
     if (!home || !athleteId) return;
 
     queryClient.setQueryData(queryKeys.dashboard(athleteId), home.dashboard);
-    queryClient.setQueryData(queryKeys.notifications(athleteId), home.notifications);
+    seedNotificationsInbox(queryClient, athleteId, home.notificationsPage);
     queryClient.setQueryData(queryKeys.invites(athleteId), home.invites);
 
     if (home.dashboard.plan) {
@@ -48,7 +47,6 @@ export function useHomeDashboard(athleteId: string): HomeDashboardResult {
 
   return {
     dashboard:        homeQuery.data?.dashboard,
-    notifications:    homeQuery.data?.notifications ?? [],
     invites:          homeQuery.data?.invites ?? [],
     confirmedMatches: homeQuery.data?.dashboard.confirmedMatches ?? [],
     isLoading,

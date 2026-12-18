@@ -116,6 +116,59 @@ export const styles = StyleSheet.create({
     color: Arena.textMuted,
     lineHeight: 17,
   },
+  cardLink: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: Arena.neon,
+    marginTop: 4,
+  },
+
+  // ── Carregar mais ───────────────────────────────────────────────────
+  loadMore: {
+    alignSelf: 'center',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    marginTop: Spacing.md,
+    borderRadius: Radius.r12,
+    borderWidth: 1,
+    borderColor: Arena.line,
+  },
+  loadMoreText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: Arena.text,
+  },
+
+  // ── Avisos no celular (Web Push) ────────────────────────────────────
+  pushBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginHorizontal: Spacing.md,
+    marginTop: Spacing.sm,
+    padding: 12,
+    borderRadius: Radius.r12,
+    backgroundColor: Arena.cardSoft,
+    borderWidth: 1,
+    borderColor: Arena.neonBorder,
+  },
+  pushText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17,
+    color: Arena.textMuted,
+  },
+  pushBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: Radius.r12,
+    backgroundColor: Arena.neon,
+  },
+  pushBtnText: {
+    fontSize: 12,
+    fontWeight: '900',
+    color: Arena.bgDeep,
+  },
   unreadDot: {
     width: 8,
     height: 8,

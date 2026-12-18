@@ -5,6 +5,7 @@ import { AthletePlan, AuthState } from './authTypes';
 import { authApi } from './services/authApi';
 import { queryClient } from '@lib/queryClient';
 import { clearSupabaseAuthSession, getSupabaseSessionSafe } from '@lib/supabase';
+import { disableWebPush } from '@features/notifications/services/webPush';
 
 interface AuthStore extends AuthState {
   login: (email: string, password: string) => Promise<void>;
@@ -113,6 +114,8 @@ export const useAuthStore = create<AuthStore>((set) => ({
     } catch (e) {
       // ignore
     }
+    // Ainda logado: tira este aparelho da lista de push do atleta.
+    await disableWebPush().catch(() => null);
     try {
       await authApi.logout();
     } finally {
