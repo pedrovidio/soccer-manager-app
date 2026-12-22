@@ -1,5 +1,5 @@
 import { supabase } from '@lib/supabase';
-import { authApi } from './authApi';
+import { authApi, EMAIL_ALREADY_REGISTERED_MESSAGE } from './authApi';
 
 jest.mock('@lib/supabase', () => ({
   clearSupabaseAuthSession: jest.fn(),
@@ -70,5 +70,16 @@ describe('authApi', () => {
       password: 'secret123',
     });
     expect(result.athleteId).toBe('athlete-1');
+  });
+
+  it('explains that the e-mail already has an account when the password does not match', async () => {
+    mockedAuth.signUp.mockResolvedValueOnce({
+      data: { session: null, user: null },
+      error: new Error('User already registered'),
+    } as never);
+    mockedAuth.signInWithPassword.mockResolvedValueOnce({ data: { session: null, user: null }, error: new Error('Invalid login credentials') } as never);
+
+    await expect(authApi.signUp({ email: 'pedro@example.com', password: 'outra', name: 'Pedro' }))
+      .rejects.toThrow(EMAIL_ALREADY_REGISTERED_MESSAGE);
   });
 });

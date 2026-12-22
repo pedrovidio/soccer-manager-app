@@ -7,6 +7,10 @@ import {
 } from '../authTypes';
 import { clearSupabaseAuthSession, supabase } from '@lib/supabase';
 
+/** Cadastro com e-mail que já tem conta, com outra senha ou criada pelo "Entrar com Google". */
+export const EMAIL_ALREADY_REGISTERED_MESSAGE =
+  'Este e-mail já tem uma conta. Volte e entre com ele (pelo botão do Google, se foi assim que você se cadastrou) ou use "Esqueci minha senha".';
+
 export const authApi = {
   login: async (payload: LoginPayload): Promise<LoginResponse> => {
     const { data, error } = await supabase.auth.signInWithPassword(payload);
@@ -30,7 +34,12 @@ export const authApi = {
     });
     if (error) {
       if (isAlreadyRegisteredError(error)) {
-        return authApi.login({ email: payload.email, password: payload.password });
+        // O e-mail já tem login (ex.: cadastro que parou no meio): tenta entrar com a mesma senha.
+        try {
+          return await authApi.login({ email: payload.email, password: payload.password });
+        } catch {
+          throw new Error(EMAIL_ALREADY_REGISTERED_MESSAGE);
+        }
       }
       throw error;
     }
